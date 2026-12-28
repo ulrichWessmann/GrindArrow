@@ -1,6 +1,7 @@
 local _, ns = ...
 
 -- NPC IDs of the mobs in each camp, in the same order as the camps in Camps.lua. Used to match quests.
+-- Built from the spawn data in QuestieDB (https://github.com/Questie/QuestieDB).
 ns.campMobs = {
     [1] = {
         { 6, 80, 257 },

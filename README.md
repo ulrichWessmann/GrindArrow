@@ -11,7 +11,13 @@ Uses Auctionator, Auctioneer, Questie and OpenMap when they are installed. None 
 
 ## Install
 
-Clone or copy this folder to `World of Warcraft/_forever_/Interface/AddOns/GrindArrow` and restart the game.
+In the `World of Warcraft/_forever_/Interface/AddOns` folder:
+
+```
+git clone https://github.com/ulrichWessmann/GrindArrow.git
+```
+
+Run `git pull` in the `GrindArrow` folder to update, then restart the game.
 
 ## Commands
 
@@ -23,3 +29,14 @@ Clone or copy this folder to `World of Warcraft/_forever_/Interface/AddOns/Grind
 | `/garrow buffs` | Buffs window |
 | `/garrow settings` | Settings |
 | `/garrow reset` | Reset the arrow position |
+
+## Credits
+
+- The camp outlines (`Outlines.lua`) and mob IDs (`Mobs.lua`) are built from [QuestieDB](https://github.com/Questie/QuestieDB) by the Questie team and contributors.
+- The camp list started from [this grinding zones video](https://www.youtube.com/watch?v=ju0eX7sOCiE).
+
+This addon is not affiliated with Questie or Blizzard Entertainment.
+
+## License
+
+[GPLv3](LICENSE)
