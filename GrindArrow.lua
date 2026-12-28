@@ -4,6 +4,8 @@ local UPDATE_INTERVAL = 0.03
 
 -- The arrow is an image for every direction, anticlockwise from up, in rows
 local IMAGE_COLUMNS, IMAGE_ROWS = 16, 8
+local ARROW_SIZE = 92
+local AURA_SIZE = ARROW_SIZE * 2
 
 -- levelBracket fits the player's level, bracket is the one in use (a map icon can pick another)
 local level, levelBracket, bracket, campIndex
@@ -13,7 +15,7 @@ local atCamp = false
 local zoneCamps = {}
 
 local frame = CreateFrame("Button", "GrindArrowFrame", UIParent)
-frame:SetSize(88, 88)
+frame:SetSize(ARROW_SIZE, ARROW_SIZE)
 frame:SetPoint("TOP", UIParent, "TOP", 0, -140)
 frame:SetMovable(true)
 frame:SetClampedToScreen(true)
@@ -24,7 +26,8 @@ frame:Hide()
 -- Amber or green light behind the arrow
 local aura = frame:CreateTexture(nil, "BORDER")
 aura:SetTexture("Interface\\AddOns\\GrindArrow\\SkullAura.blp")
-aura:SetAllPoints()
+aura:SetSize(AURA_SIZE, AURA_SIZE)
+aura:SetPoint("CENTER")
 
 local arrow = frame:CreateTexture(nil, "ARTWORK")
 arrow:SetTexture("Interface\\AddOns\\GrindArrow\\Skull.blp")
