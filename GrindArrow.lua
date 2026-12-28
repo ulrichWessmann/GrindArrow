@@ -2,6 +2,9 @@ local _, ns = ...
 
 local UPDATE_INTERVAL = 0.03
 
+-- The arrow is an image for every direction, anticlockwise from up, in rows
+local IMAGE_COLUMNS, IMAGE_ROWS = 16, 8
+
 -- levelBracket fits the player's level, bracket is the one in use (a map icon can pick another)
 local level, levelBracket, bracket, campIndex
 local atCamp = false
@@ -10,7 +13,7 @@ local atCamp = false
 local zoneCamps = {}
 
 local frame = CreateFrame("Button", "GrindArrowFrame", UIParent)
-frame:SetSize(56, 56)
+frame:SetSize(88, 88)
 frame:SetPoint("TOP", UIParent, "TOP", 0, -140)
 frame:SetMovable(true)
 frame:SetClampedToScreen(true)
@@ -18,15 +21,20 @@ frame:RegisterForClicks("LeftButtonUp", "RightButtonUp")
 frame:RegisterForDrag("LeftButton")
 frame:Hide()
 
+-- Amber or green light behind the arrow
+local aura = frame:CreateTexture(nil, "BORDER")
+aura:SetTexture("Interface\\AddOns\\GrindArrow\\SkullAura.blp")
+aura:SetAllPoints()
+
 local arrow = frame:CreateTexture(nil, "ARTWORK")
-arrow:SetTexture("Interface\\AddOns\\GrindArrow\\Arrow.tga")
+arrow:SetTexture("Interface\\AddOns\\GrindArrow\\Skull.blp")
 arrow:SetAllPoints()
 
 local text = frame:CreateFontString(nil, "OVERLAY", "GameFontNormal")
-text:SetPoint("TOP", frame, "BOTTOM", 0, -2)
+text:SetPoint("TOP", frame, "BOTTOM", 0, 8)
 
 -- Clicks on the text count too, so the camp can still be switched once the arrow is hidden
-frame:SetHitRectInsets(-50, -50, 0, -34)
+frame:SetHitRectInsets(-34, -34, 8, -26)
 
 -- World coordinates: x increases to the north, y increases to the west
 function ns.getCampPosition(camp)
@@ -202,6 +210,32 @@ local function isInsideOutline(camp)
     return inside
 end
 
+local function hideArrow()
+    arrow:Hide()
+    aura:Hide()
+end
+
+local function showArrow(rotation)
+    local count = IMAGE_COLUMNS * IMAGE_ROWS
+    local image = math.floor(rotation / (2 * math.pi) * count + 0.5) % count
+    local column = image % IMAGE_COLUMNS
+    local row = math.floor(image / IMAGE_COLUMNS)
+    local left, right = column / IMAGE_COLUMNS, (column + 1) / IMAGE_COLUMNS
+    local top, bottom = row / IMAGE_ROWS, (row + 1) / IMAGE_ROWS
+
+    arrow:SetTexCoord(left, right, top, bottom)
+    aura:SetTexCoord(left, right, top, bottom)
+
+    if math.cos(rotation) > 0.9 then
+        aura:SetVertexColor(0.25, 1, 0.25)
+    else
+        aura:SetVertexColor(1, 0.69, 0.13)
+    end
+
+    arrow:Show()
+    aura:Show()
+end
+
 local function update()
     if not bracket or GrindArrowDB.hidden then
         frame:Hide()
@@ -231,7 +265,7 @@ local function update()
     frame:Show()
 
     if campContinent ~= continent then
-        arrow:Hide()
+        hideArrow()
         text:SetText(title .. "\n|cffffffffTravel to " .. ns.getZoneName(camp.map) .. ", " .. getContinentName(camp.map) .. "|r" .. questLine)
         return
     end
@@ -244,7 +278,7 @@ local function update()
     atCamp = isInsideOutline(camp) or (atCamp and distance <= camp.radius * 1.25)
 
     if atCamp then
-        arrow:Hide()
+        hideArrow()
         text:SetText(title .. "\n|cff40ff40At camp|r" .. questLine)
         return
     end
@@ -253,19 +287,13 @@ local function update()
 
     local facing = GetPlayerFacing()
     if not facing then
-        arrow:Hide()
+        hideArrow()
         return
     end
 
-    -- Facing and texture rotation both run anticlockwise from north / up
+    -- Facing runs anticlockwise from north, like the images of the arrow
     local rotation = math.atan2(west, north) - facing
-    arrow:SetRotation(rotation)
-    if math.cos(rotation) > 0.9 then
-        arrow:SetVertexColor(0.25, 1, 0.25)
-    else
-        arrow:SetVertexColor(1, 0.8, 0.1)
-    end
-    arrow:Show()
+    showArrow(rotation)
 end
 
 local function showTooltip()
