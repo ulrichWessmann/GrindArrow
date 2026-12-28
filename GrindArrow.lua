@@ -1,0 +1,372 @@
+local _, ns = ...
+
+local UPDATE_INTERVAL = 0.03
+
+-- levelBracket fits the player's level, bracket is the one in use (a map icon can pick another)
+local level, levelBracket, bracket, campIndex
+local atCamp = false
+
+-- The camps that clicking the arrow goes through
+local zoneCamps = {}
+
+local frame = CreateFrame("Button", "GrindArrowFrame", UIParent)
+frame:SetSize(56, 56)
+frame:SetPoint("TOP", UIParent, "TOP", 0, -140)
+frame:SetMovable(true)
+frame:SetClampedToScreen(true)
+frame:RegisterForClicks("LeftButtonUp", "RightButtonUp")
+frame:RegisterForDrag("LeftButton")
+frame:Hide()
+
+local arrow = frame:CreateTexture(nil, "ARTWORK")
+arrow:SetTexture("Interface\\AddOns\\GrindArrow\\Arrow.tga")
+arrow:SetAllPoints()
+
+local text = frame:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+text:SetPoint("TOP", frame, "BOTTOM", 0, -2)
+
+-- Clicks on the text count too, so the camp can still be switched once the arrow is hidden
+frame:SetHitRectInsets(-50, -50, 0, -34)
+
+-- World coordinates: x increases to the north, y increases to the west
+function ns.getCampPosition(camp)
+    local continent, position = C_Map.GetWorldPosFromMapPos(camp.map, CreateVector2D(camp.x / 100, camp.y / 100))
+    if not position then
+        return
+    end
+
+    return continent, position:GetXY()
+end
+
+function ns.getPlayerPosition()
+    local map = C_Map.GetBestMapForUnit("player")
+    local mapPosition = map and C_Map.GetPlayerMapPosition(map, "player")
+    if not mapPosition then
+        return
+    end
+
+    local continent, position = C_Map.GetWorldPosFromMapPos(map, mapPosition)
+    if not position then
+        return
+    end
+
+    return continent, position:GetXY()
+end
+
+function ns.getZoneName(map)
+    local info = C_Map.GetMapInfo(map)
+
+    return info and info.name or "Unknown zone"
+end
+
+local function getContinentName(map)
+    local info = C_Map.GetMapInfo(map)
+
+    return info and ns.getZoneName(info.parentMapID) or "another continent"
+end
+
+function ns.getLevel()
+    return level
+end
+
+local function findBracket()
+    for _, candidate in ipairs(ns.brackets) do
+        if level >= candidate.min and level <= candidate.max then
+            return candidate
+        end
+    end
+end
+
+-- The closest camp on this continent, or the first in the list if there is none
+local function findNearestCamp(playerContinent, playerX, playerY)
+    local nearest, nearestDistance
+
+    for index, camp in ipairs(bracket.camps) do
+        local continent, x, y = ns.getCampPosition(camp)
+        if continent == playerContinent then
+            local distance = math.sqrt((x - playerX) ^ 2 + (y - playerY) ^ 2)
+            if not nearest or distance < nearestDistance then
+                nearest, nearestDistance = index, distance
+            end
+        end
+    end
+
+    return nearest or 1
+end
+
+-- Same zone as the current camp, around the player's level. A spot listed for two level ranges counts once
+function ns.updateZoneCamps()
+    zoneCamps = {}
+    if not bracket or not campIndex then
+        return
+    end
+
+    local current = bracket.camps[campIndex]
+    local seen = { [current.mobs .. current.place] = true }
+
+    for _, candidate in ipairs(ns.brackets) do
+        for index, camp in ipairs(candidate.camps) do
+            local key = camp.mobs .. camp.place
+            local wanted = camp.map == current.map and not seen[key] and (candidate == bracket or ns.isNearby(camp))
+            if camp == current or wanted then
+                seen[key] = true
+                table.insert(zoneCamps, { bracket = candidate, index = index, camp = camp })
+            end
+        end
+    end
+end
+
+local function getZonePosition()
+    for position, entry in ipairs(zoneCamps) do
+        if entry.camp == bracket.camps[campIndex] then
+            return position
+        end
+    end
+end
+
+-- Without an index the nearest camp is picked as soon as the player's position is known
+local function useBracket(newBracket, newIndex)
+    bracket = newBracket
+    campIndex = newIndex
+    atCamp = false
+
+    -- Remembered for the next login
+    GrindArrowDB.target = campIndex and { min = bracket.min, index = campIndex }
+
+    ns.updateZoneCamps()
+    ns.refreshPins()
+end
+
+-- The camp the arrow was pointing to before logging out or reloading
+local function restoreTarget()
+    local target = GrindArrowDB.target
+    if target then
+        for _, candidate in ipairs(ns.brackets) do
+            if candidate.min == target.min and candidate.camps[target.index] then
+                useBracket(candidate, target.index)
+                return
+            end
+        end
+    end
+
+    useBracket(levelBracket)
+end
+
+local function cycleCamp(step)
+    if #zoneCamps < 2 then
+        return
+    end
+
+    local entry = zoneCamps[(getZonePosition() - 1 + step) % #zoneCamps + 1]
+    useBracket(entry.bracket, entry.index)
+end
+
+function ns.isTarget(camp)
+    return bracket ~= nil and bracket.camps[campIndex] == camp
+end
+
+function ns.isLevelBracket(candidate)
+    return candidate == levelBracket
+end
+
+-- Picking the current target again returns to the camps for the player's level
+function ns.toggleTarget(newBracket, newIndex)
+    if ns.isTarget(newBracket.camps[newIndex]) and newBracket ~= levelBracket then
+        useBracket(levelBracket)
+        return
+    end
+
+    useBracket(newBracket, newIndex)
+end
+
+-- True inside the dashed outline shown on the map
+local function isInsideOutline(camp)
+    local position = C_Map.GetPlayerMapPosition(camp.map, "player")
+    if not position then
+        return false
+    end
+
+    local x, y = position.x * 100, position.y * 100
+    local points = ns.outlines[bracket.min][campIndex]
+    local inside = false
+    local previousX, previousY = points[#points - 1], points[#points]
+
+    for index = 1, #points, 2 do
+        local pointX, pointY = points[index], points[index + 1]
+        if (pointY > y) ~= (previousY > y) and x < (previousX - pointX) * (y - pointY) / (previousY - pointY) + pointX then
+            inside = not inside
+        end
+        previousX, previousY = pointX, pointY
+    end
+
+    return inside
+end
+
+local function update()
+    if not bracket or GrindArrowDB.hidden then
+        frame:Hide()
+        return
+    end
+
+    local continent, playerX, playerY = ns.getPlayerPosition()
+    if not continent then
+        frame:Hide()
+        return
+    end
+
+    if not campIndex then
+        useBracket(bracket, findNearestCamp(continent, playerX, playerY))
+    end
+
+    local camp = bracket.camps[campIndex]
+    local campContinent, campX, campY = ns.getCampPosition(camp)
+    local title = camp.mobs
+    if #zoneCamps > 1 then
+        title = title .. " (" .. getZonePosition() .. "/" .. #zoneCamps .. ")"
+    end
+
+    local quests = ns.getCampQuestCount(camp)
+    local questLine = quests > 0 and "\n|cffffd100! " .. quests .. (quests == 1 and " quest" or " quests") .. " for these mobs|r" or ""
+
+    frame:Show()
+
+    if campContinent ~= continent then
+        arrow:Hide()
+        text:SetText(title .. "\n|cffffffffTravel to " .. ns.getZoneName(camp.map) .. ", " .. getContinentName(camp.map) .. "|r" .. questLine)
+        return
+    end
+
+    local north = campX - playerX
+    local west = campY - playerY
+    local distance = math.sqrt(north * north + west * west)
+
+    -- Arriving means crossing the outline, leaving takes a bit more so the arrow does not flicker at the edge
+    atCamp = isInsideOutline(camp) or (atCamp and distance <= camp.radius * 1.25)
+
+    if atCamp then
+        arrow:Hide()
+        text:SetText(title .. "\n|cff40ff40At camp|r" .. questLine)
+        return
+    end
+
+    text:SetText(title .. "\n|cffffffff" .. ns.getZoneName(camp.map) .. ", " .. math.floor(distance) .. " yd|r" .. questLine)
+
+    local facing = GetPlayerFacing()
+    if not facing then
+        arrow:Hide()
+        return
+    end
+
+    -- Facing and texture rotation both run anticlockwise from north / up
+    local rotation = math.atan2(west, north) - facing
+    arrow:SetRotation(rotation)
+    if math.cos(rotation) > 0.9 then
+        arrow:SetVertexColor(0.25, 1, 0.25)
+    else
+        arrow:SetVertexColor(1, 0.8, 0.1)
+    end
+    arrow:Show()
+end
+
+local function showTooltip()
+    if not bracket or not campIndex then
+        return
+    end
+
+    GameTooltip:SetOwner(frame, "ANCHOR_RIGHT")
+    ns.addCampInfo(GameTooltip, bracket.camps[campIndex])
+    GameTooltip:AddLine(" ")
+    if #zoneCamps > 1 then
+        GameTooltip:AddLine("Left-click: next camp in this zone", 0.6, 0.6, 0.6)
+        GameTooltip:AddLine("Right-click: previous camp in this zone", 0.6, 0.6, 0.6)
+    else
+        GameTooltip:AddLine("No other camps near your level in this zone", 0.6, 0.6, 0.6)
+    end
+    GameTooltip:AddLine("Other zones: click an icon on the map", 0.6, 0.6, 0.6)
+    GameTooltip:AddLine("Drag: move arrow", 0.6, 0.6, 0.6)
+    GameTooltip:Show()
+end
+
+local function restorePosition()
+    local saved = GrindArrowDB.position
+    if saved then
+        frame:ClearAllPoints()
+        frame:SetPoint(saved.point, UIParent, saved.relativePoint, saved.x, saved.y)
+    end
+end
+
+frame:SetScript("OnClick", function(_, button)
+    cycleCamp(button == "RightButton" and -1 or 1)
+    update()
+    showTooltip()
+end)
+
+frame:SetScript("OnEnter", showTooltip)
+frame:SetScript("OnLeave", function()
+    GameTooltip:Hide()
+end)
+
+frame:SetScript("OnDragStart", function()
+    GameTooltip:Hide()
+    frame:StartMoving()
+end)
+
+frame:SetScript("OnDragStop", function()
+    frame:StopMovingOrSizing()
+
+    local point, _, relativePoint, x, y = frame:GetPoint()
+    GrindArrowDB.position = { point = point, relativePoint = relativePoint, x = x, y = y }
+end)
+
+local events = CreateFrame("Frame")
+events:RegisterEvent("PLAYER_LOGIN")
+events:RegisterEvent("PLAYER_LEVEL_UP")
+events:SetScript("OnEvent", function(_, event, newLevel)
+    if event == "PLAYER_LEVEL_UP" then
+        local previous = levelBracket
+        level = newLevel
+        levelBracket = findBracket()
+        if levelBracket ~= previous then
+            useBracket(levelBracket)
+            if levelBracket then
+                print("|cff40ff40GrindArrow:|r new camps for level " .. levelBracket.min .. "-" .. levelBracket.max .. ".")
+            end
+        end
+        ns.updateZoneCamps()
+        ns.refreshPins()
+        return
+    end
+
+    GrindArrowDB = GrindArrowDB or {}
+
+    level = UnitLevel("player")
+    ns.initSettings()
+    ns.initTimer()
+    ns.initBuffs()
+    ns.initMinimapButton()
+    restorePosition()
+    levelBracket = findBracket()
+    restoreTarget()
+    C_Timer.NewTicker(UPDATE_INTERVAL, update)
+end)
+
+SLASH_GRINDARROW1 = "/grindarrow"
+SLASH_GRINDARROW2 = "/garrow"
+SlashCmdList.GRINDARROW = function(message)
+    if message == "next" then
+        cycleCamp(1)
+    elseif message == "timer" then
+        ns.toggleTimerWindow()
+    elseif message == "buffs" then
+        ns.toggleBuffWindow()
+    elseif message == "settings" then
+        ns.openSettings()
+    elseif message == "reset" then
+        GrindArrowDB.position = nil
+        frame:ClearAllPoints()
+        frame:SetPoint("TOP", UIParent, "TOP", 0, -140)
+    else
+        ns.setEnabled(GrindArrowDB.hidden)
+        print("|cff40ff40GrindArrow:|r " .. (GrindArrowDB.hidden and "off" or "on") .. ".")
+    end
+end
