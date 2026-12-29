@@ -143,8 +143,24 @@ local function findBudgetEntry(list, best, critTaken)
     return cheapest
 end
 
+-- The first stronger one that needs a higher level
+local function findUpgrade(list, best, critTaken)
+    local upgrade, upgradeLevel
+
+    for _, entry in ipairs(list) do
+        local level = getRequiredLevel(entry)
+        if level > ns.getLevel() and entry.value > best.value and not (entry.crit and critTaken) then
+            if not upgrade or level < upgradeLevel or level == upgradeLevel and entry.value > upgrade.value then
+                upgrade, upgradeLevel = entry, level
+            end
+        end
+    end
+
+    return upgrade
+end
+
 -- best = strongest for the level, pick = the one to get (cheaper in budget mode), owned = the one to use from the
--- bags, active = the one that is already on
+-- bags, active = the one that is already on, upgrade = the next one to level for
 local function findEntries(list, auras, critTaken)
     local best, owned, active, activeEnds
 
@@ -170,7 +186,9 @@ local function findEntries(list, auras, critTaken)
         owned = pick
     end
 
-    return { best = best, pick = pick, owned = owned, active = active, activeEnds = activeEnds }
+    local upgrade = best and findUpgrade(list, best, critTaken)
+
+    return { best = best, pick = pick, owned = owned, active = active, activeEnds = activeEnds, upgrade = upgrade }
 end
 
 -- Poisons count as an imbue, stones and oils as a temporary enchantment. Both fit on one weapon
@@ -206,6 +224,7 @@ local function addWeaponBuff(buffs, listName, label, hand, enchantType)
         entry = found.owned or found.pick,
         pick = found.pick,
         best = found.best,
+        upgrade = found.upgrade,
         label = (hand == MAIN_HAND and "MH " or "OH ") .. label,
         ready = found.owned and not ends,
         ends = ends,
@@ -242,6 +261,7 @@ local function addFood(buffs, listName, auras)
         entry = found.owned or found.pick,
         pick = found.pick,
         best = found.best,
+        upgrade = found.upgrade,
         label = LABELS[listName],
         ready = found.owned and not ends,
         ends = ends,
@@ -293,6 +313,7 @@ local function addStat(buffs, slot, auras)
         entry = entry,
         pick = found.pick or entry,
         best = found.best or entry,
+        upgrade = found.upgrade,
         label = LABELS[slot],
         ready = owned and not ends,
         ends = ends,
@@ -361,6 +382,10 @@ local function showTooltip(icon)
     end
     if buff.best.value > buff.entry.value then
         addItemNote("Best for your level", buff.best)
+    end
+    if buff.upgrade then
+        local level = getRequiredLevel(buff.upgrade)
+        GameTooltip:AddLine("Next upgrade: level " .. level .. ", " .. getItemName(buff.upgrade), 0.6, 0.6, 0.6)
     end
     if ns.isAuctionHouseOpen() then
         GameTooltip:AddLine("Right-click to search for " .. getItemName(getItemToBuy(buff)), 0.4, 0.8, 1)
