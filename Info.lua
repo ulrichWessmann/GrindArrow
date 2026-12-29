@@ -67,6 +67,25 @@ local function getWorldDrops(camp)
     return found
 end
 
+local function addTips(tooltip, tips)
+    if not tips.bring and #tips == 0 then
+        return
+    end
+
+    tooltip:AddLine(" ")
+    tooltip:AddLine("Tips")
+
+    if tips.bring then
+        local price = ns.getLivePrice(tips.bring.id)
+        local details = "level " .. tips.bring.level .. (price and ", " .. formatGold(price) or "")
+        tooltip:AddLine("Bring " .. tips.bring.name .. " (" .. details .. "): " .. tips.why .. ".", 0.4, 0.8, 1, true)
+    end
+
+    for _, tip in ipairs(tips) do
+        tooltip:AddLine(tip, 1, 1, 1, true)
+    end
+end
+
 function ns.addCampInfo(tooltip, camp)
     local usedGuidePrice = false
 
@@ -79,6 +98,8 @@ function ns.addCampInfo(tooltip, camp)
 
     tooltip:AddDoubleLine("Coordinates", camp.x .. ", " .. camp.y, 1, 0.82, 0, 1, 1, 1)
     tooltip:AddDoubleLine("Gold per hour", camp.gold and "~" .. camp.gold or "no data", 1, 0.82, 0, 1, 1, 1)
+
+    addTips(tooltip, camp.tips)
 
     if camp.drops then
         tooltip:AddLine(" ")

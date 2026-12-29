@@ -4,6 +4,7 @@ World of Warcraft: Forever addon that points to the nearest grinding camp for yo
 
 - Arrow to the nearest camp, click it for the next one in the same zone
 - Map pins and outlines for the camps, with mobs, gold per hour and world drops
+- Tips per camp: what to bring and which abilities to look out for
 - Grind timer with XP per hour compared to questing
 - Buffs window with the best (or budget) consumables for your level
 
@@ -33,6 +34,7 @@ Run `git pull` in the `GrindArrow` folder to update, then restart the game.
 ## Credits
 
 - The camp outlines (`Outlines.lua`) and mob IDs (`Mobs.lua`) are built from [QuestieDB](https://github.com/Questie/QuestieDB) by the Questie team and contributors.
+- Mob abilities in `Tips.lua` were looked up in the [CMaNGOS Classic database](https://github.com/cmangos/classic-db).
 - The camp list started from [this grinding zones video](https://www.youtube.com/watch?v=ju0eX7sOCiE).
 
 This addon is not affiliated with Questie or Blizzard Entertainment.
