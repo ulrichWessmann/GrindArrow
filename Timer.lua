@@ -32,7 +32,7 @@ local timer
 local lastXP, lastMaxXP, lastTick
 
 local window = CreateFrame("Frame", "GrindArrowTimerFrame", UIParent, "BackdropTemplate")
-window:SetSize(250, 240)
+window:SetSize(250, 258)
 window:SetPoint("CENTER", UIParent, "CENTER", 0, 120)
 window:SetFrameStrata("DIALOG")
 window:SetMovable(true)
@@ -62,15 +62,16 @@ clock:SetPoint("TOP", 0, -30)
 
 local rateText = createRow(-64, "Your XP per hour")
 local gainedText = createRow(-82, "XP gained")
+local levelText = createRow(-100, "Time to level")
 
 local questingTitle = window:CreateFontString(nil, "ARTWORK", "GameFontDisableSmall")
-questingTitle:SetPoint("TOPLEFT", 14, -108)
+questingTitle:SetPoint("TOPLEFT", 14, -126)
 
-local averageText = createRow(-124, "Average player")
-local questingText = createRow(-142, "Efficient questing")
+local averageText = createRow(-142, "Average player")
+local questingText = createRow(-160, "Efficient questing")
 
 local verdict = window:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
-verdict:SetPoint("TOP", 0, -168)
+verdict:SetPoint("TOP", 0, -186)
 verdict:SetWidth(226)
 
 local toggleButton = CreateFrame("Button", nil, window, "UIPanelButtonTemplate")
@@ -125,6 +126,26 @@ local function getGainedText()
     return formatXP(timer.xp) .. (rested and " (rested)" or "")
 end
 
+-- How long the rest of the level takes at the current XP per hour
+local function getLevelText()
+    if ns.getLevel() >= MAX_LEVEL then
+        return "-"
+    end
+    if not timer.rate then
+        return "after 1 minute"
+    end
+    if timer.rate <= 0 then
+        return "no XP yet"
+    end
+
+    local minutes = math.ceil((UnitXPMax("player") - UnitXP("player")) / timer.rate * 60)
+    if minutes >= 60 then
+        return string.format("%dh %dm", math.floor(minutes / 60), minutes % 60)
+    end
+
+    return minutes .. "m"
+end
+
 local function getVerdict()
     local level = ns.getLevel()
     if level >= MAX_LEVEL then
@@ -161,6 +182,7 @@ local function updateWindow()
     toggleButton:SetText(timer.running and "Pause" or "Start")
     rateText:SetText(getRateText())
     gainedText:SetText(getGainedText())
+    levelText:SetText(getLevelText())
 
     local message, r, g, b = getVerdict()
     verdict:SetText(message)
@@ -192,6 +214,7 @@ function ns.addTimerSnapshot(tooltip)
     if ns.getLevel() < MAX_LEVEL then
         tooltip:AddDoubleLine("XP per hour", getRateText(), 1, 0.82, 0, 1, 1, 1)
         tooltip:AddDoubleLine("XP gained", getGainedText(), 1, 0.82, 0, 1, 1, 1)
+        tooltip:AddDoubleLine("Time to level", getLevelText(), 1, 0.82, 0, 1, 1, 1)
     end
 
     local message, r, g, b = getVerdict()
