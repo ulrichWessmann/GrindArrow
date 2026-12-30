@@ -320,6 +320,13 @@ local function addStat(buffs, slot, auras)
     })
 end
 
+-- A mage's own Arcane Intellect takes the place of an Intellect elixir or scroll
+local function hasOwnBuff(slot)
+    local _, class = UnitClass("player")
+
+    return slot == "intellect" and class == "MAGE"
+end
+
 local function collectBuffs()
     local buffs = {}
     local auras = readAuras()
@@ -331,7 +338,7 @@ local function collectBuffs()
             addFood(buffs, getMainStatFood(), auras)
         elseif slot == "attackFood" or slot == "spellFood" then
             addFood(buffs, slot, auras)
-        else
+        elseif not hasOwnBuff(slot) then
             addStat(buffs, slot, auras)
         end
     end

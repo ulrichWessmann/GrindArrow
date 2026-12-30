@@ -3,6 +3,7 @@ local _, ns = ...
 local TARGET_PIN_SIZE = 30
 local LEVEL_PIN_SIZE = 24
 local OTHER_PIN_SIZE = 16
+local STAR_SHARE = 0.85 -- of the pin it sits on
 
 local LINE_THICKNESS = 4
 local TARGET_LINE_THICKNESS = 7
@@ -136,6 +137,12 @@ local function createPin(bracket, index)
     pin.icon = pin:CreateTexture(nil, "OVERLAY")
     pin.icon:SetTexture("Interface\\AddOns\\GrindArrow\\Pin.tga")
     pin.icon:SetAllPoints()
+
+    if pin.camp.star then
+        pin.star = pin:CreateTexture(nil, "OVERLAY", nil, 1)
+        pin.star:SetTexture("Interface\\AddOns\\GrindArrow\\Star.tga")
+        pin.star:SetPoint("CENTER", pin, "TOP", 0, 3)
+    end
 
     pin.label = pin:CreateFontString(nil, "OVERLAY", "NumberFontNormalSmall")
     pin.label:SetPoint("TOP", pin, "BOTTOM", 0, 0)
@@ -284,7 +291,7 @@ local function updateFrameLevels()
     end
 end
 
--- Bigger pins go over smaller ones
+-- Bigger pins go over smaller ones, stars over pins without one
 local function setPinLevel(pin, offset)
     if pin.levelOffset ~= offset and baseLevel and not InCombatLockdown() then
         pin.levelOffset = offset
@@ -313,6 +320,13 @@ local function placePin(pin, canvas, canvasScale)
         size, levelOffset = TARGET_PIN_SIZE, 4
     elseif ns.isLevelBracket(pin.bracket) then
         size, levelOffset = LEVEL_PIN_SIZE, 3
+    end
+
+    -- Stars go over the other pins and can be hovered and clicked as well
+    if pin.star then
+        levelOffset = levelOffset + 3
+        pin.star:SetSize(size * STAR_SHARE, size * STAR_SHARE)
+        pin:SetHitRectInsets(0, 0, -size / 2, 0)
     end
 
     local color = ns.getDifficultyColor(pin.camp)
@@ -392,6 +406,7 @@ local function showZoneTooltip()
     GameTooltip:SetOwner(zoneButton, "ANCHOR_RIGHT")
     GameTooltip:SetText("Grinding zones")
     GameTooltip:AddLine(getZoneDescription(), 1, 1, 1)
+    GameTooltip:AddLine("Stars are the top spots.", 1, 0.82, 0)
     GameTooltip:AddLine("Click: all, nearby levels, your level, off", 0.6, 0.6, 0.6)
     GameTooltip:AddLine("Drag: move this button", 0.6, 0.6, 0.6)
     GameTooltip:Show()

@@ -2,7 +2,7 @@ local _, ns = ...
 
 -- What to bring and what to look out for, in the same order as the camps in Camps.lua.
 -- Mob abilities are from the CMaNGOS Classic database, so Forever may have changed some of them.
--- The ones for Riverglades are from a leveling video, that zone is not in the database.
+-- The ones for Riverglades and the Blackmaw furbolgs are from leveling videos, those are not in the database.
 local POISON_CLEANSING = { id = 3386, name = "Potion of Poison Cleansing", level = 14 }
 local JUNGLE_REMEDY = { id = 2633, name = "Jungle Remedy", level = 22 }
 local DEMON_SLAYING = { id = 9224, name = "Potion of Demon Slaying", level = 40 }
@@ -54,6 +54,7 @@ local campTips = {
         { bring = POISON_CLEANSING, why = "the poison of the Bandits slows your attacks and movement", "Mystics heal. Kill or interrupt them first.", "Bandits hit harder from behind, so face them while you pull." },
         { "Tidecallers heal and freeze you in place. Kill them first.", "All of them run for help at low health." },
         { "Sorceresses slow you with Frostbolt.", "Myrmidons knock you down." },
+        { "Condors stun you for 2 seconds.", "Whelps cast Fireball.", "Spread out, but a relaxed place to grind." },
     },
     [20] = {
         { bring = JUNGLE_REMEDY, why = "cures Spirit Decay from the Mongrels, which lowers your Spirit for 20 minutes", "Mistweavers slow you with Frostbolt." },
@@ -62,6 +63,8 @@ local campTips = {
         { bring = POISON_CLEANSING, why = "the Foragers poison you", "Muckdwellers stun you, Warriors slow you." },
         { "Mystics heal. Kill or interrupt them first.", "Bashers knock you down.", "All of them run for help at low health." },
         { bring = JUNGLE_REMEDY, why = "cures Rabies from the Rabid gnolls, which halves your health regeneration for 10 minutes", "Darkweavers cast Shadow Bolt. Kill them first.", "They resist Shadow." },
+        { bring = JUNGLE_REMEDY, why = "cures the spider poison and Rabies, which halves your health regeneration for 10 minutes", "Venom Web Spiders hold you in place.", "Follow the river west for more of them." },
+        { "Stay away from Tarren Mill in the north. The Horde guards there can flag you for PvP.", "Forest Moss Creepers poison you.", "The bears and mountain lions can be skinned." },
     },
     [24] = {
         { "They resist Fire. Lost Whelps are immune to Shadow.", "Crimson Whelps burn melee attackers.", "Skinnable." },
@@ -69,11 +72,13 @@ local campTips = {
         { bring = JUNGLE_REMEDY, why = "cures the disease of the Plague Spreaders and the poison of the Raiders", "Skeletal Horrors fear you. Fight them away from other packs.", "Rotted Ones release worms when they die." },
         { "Mystics heal and slow your attacks. Kill or interrupt them first.", "Trappers hold you in place with a net." },
         { "Assassins are stealthed. Don't rest inside the camp.", "Darkweavers cast Shadow Bolt. Kill them first.", "They resist Shadow." },
+        { "Windcallers stun you for 10 seconds. Kill or interrupt them first.", "Avoid the elite Bloodfury Ripper and the Blackened Ancients.", "They respawn very fast." },
     },
     [28] = {
         { bring = JUNGLE_REMEDY, why = "cures the disease of the Plague Spreaders and the poison of the Raiders", "Skeletal Healers heal. Kill them first.", "Rotted Ones release worms when they die." },
         { bring = JUNGLE_REMEDY, why = "cures the disease of the Vile Fangs, which makes you take more damage", "Shadow Weavers cast from range. Kill them first.", "There are no casters around Roland's Doom in the east.", "Skinnable." },
         { bring = POISON_CLEANSING, why = "the Swamprunners poison you", "Raiders hold you in place with a net.", "Bonewarders summon a skeleton. Kill them first." },
+        { "They put a curse on you that slows your casting. Mages and Druids can remove it.", "They respawn very fast, so there is room for several players." },
     },
     [30] = {
         { "Skinnable.", "Elder Tigers make you bleed." },
@@ -82,6 +87,7 @@ local campTips = {
         { "Highwaymen are stealthed. Don't rest inside the camp.", "Pathstalkers shoot." },
         { "Ferocious Yetis enrage and hit hard. Fight them one at a time.", "Skinnable." },
         { "Thieves disarm you.", "The Syndicate hit harder from behind, so face them while you pull.", "The mountain lions can be skinned." },
+        { "They enrage at low health. Finish them quickly.", "Rogues are stealthed. Don't rest inside the camp.", "Hellcallers cast fire spells. Kill them first." },
     },
     [34] = {
         { "Dreaming Whelps put you to sleep. Fight them one at a time.", "They resist Shadow, and Dreaming Whelps also resist Nature.", "Skinnable." },
@@ -103,6 +109,8 @@ local campTips = {
         { "Immune to Nature damage, so a Rogue's damage poisons do nothing." },
         { "They enrage at low health. Finish them quickly." },
         { bring = POISON_CLEANSING, why = "they poison you", "Fatal Bite drains your health." },
+        { bring = POISON_CLEANSING, why = "they all poison you", "Silkspinners hold you in place.", "Look for ore veins and chests in the cave." },
+        { "Chanters put you to sleep, heal and shield. Kill or interrupt them first.", "All of them run for help at low health.", "Ambassador Infernus inside is a level 42 elite." },
     },
     [41] = {
         { "Hatchlings resist Fire, Searing Whelps resist Nature.", "Skinnable." },
@@ -110,6 +118,7 @@ local campTips = {
         { "Rogues are stealthed. Don't rest inside the camp.", "Shadow Mages summon a Voidwalker and cast hard. Kill them first." },
         { "Oracles heal. Kill or interrupt them first.", "Inkspewers halve your chance to hit.", "Flesheaters enrage and hit harder." },
         {},
+        { "Watch for the elites Ghostmaw, Chogg'Zac and Mad Marrius, level 41 to 42.", "A big camp that respawns fast enough to keep pulling." },
     },
     [44] = {
         { "Swashbucklers and Kidnappers disarm you.", "Freebooters shoot. Kill them first." },
@@ -118,6 +127,7 @@ local campTips = {
         { bring = PURIFICATION, why = "cures the disease of the Jade Oozes, which slows your attacks and movement", "They resist Nature, so a Rogue's damage poisons do very little." },
         { "Bombardiers stop to throw dynamite." },
         { "Brutes knock you back.", "Ogre Mages slow you and make the others attack faster. Kill them first." },
+        { "They stun you and hit hard, so it gets easier from level 45.", "Look for ore veins in the cave.", "Skinnable." },
     },
     [48] = {
         { "Windcallers stun you for up to 10 seconds. Kill or interrupt them first." },
@@ -127,12 +137,16 @@ local campTips = {
         { "They make you bleed, and Runners can attack twice at once.", "Skinnable." },
         { bring = POISON_CLEANSING, why = "the Venomhide Ravasaurs poison you", "Hunters slow you and make you bleed.", "Skinnable." },
         { "No special attacks.", "Skinnable." },
+        { bring = JUNGLE_REMEDY, why = "cures Rabies from the hyenas and poison from the scorpids", "The basilisks stun you.", "The hyenas and basilisks can be skinned.", "Spread out, best with a mount." },
+        { "Corealis lost Timbermaw Hold reputation here, but guides say these give it. Check after your first kill.", "Shamans heal each other. Don't pull three of them." },
     },
     [52] = {
         { "Moss Flayers hold you in place with roots." },
         { bring = DEMON_SLAYING, why = "180 attack power against demons for 5 minutes", "Tricksters can take control of you. Fight them one at a time.", "While Jadefire burns, every melee hit costs you 50 health. It lasts 8 seconds." },
         { bring = DEMON_SLAYING, why = "180 attack power against demons for 5 minutes", "They resist Arcane, and Satyrs burn your mana.", "Hellcallers rain fire. Keep moving." },
         { "Skeletal Terrors fear you. Kill them alone, away from other packs.", "Rotting Cadavers release worms when they die." },
+        { "Oracles heal. Kill or interrupt them first.", "Pincers make you bleed.", "Lord Arkkoroc is a level 60 elite." },
+        { bring = PURIFICATION, why = "removes their Curse of Agony", "Look for herbs and ore around the lake.", "The numbers are from half an hour of grinding." },
     },
     [55] = {
         { "Take the quests Kindling, Kinda and Leaves to Ligatures first. Both count here." },
@@ -141,12 +155,14 @@ local campTips = {
         { bring = PURIFICATION, why = "removes their curse, which halves all healing on you for 2 minutes", "Mages and Druids can remove it too.", "Gives Timbermaw Hold reputation.", "Avengers enrage at 30% health." },
         { "Knights stun you for 2 seconds and disarm you.", "Mages freeze you in place. Kill them first." },
         { "They run for help at low health, and the help is elite. Kill them fast.", "They lower your armor." },
+        { "Stay near the edge. The Skeletal Warlords and Flesh Golems further in are elite.", "Acolytes heal and cast Shadow Bolt. Kill them first.", "Ghouls give the most XP." },
     },
     [58] = {
         { "They cast from range. Pull them around a corner to bring them to you." },
         { "Crazed Owlbeasts enrage at 50% health, Berserk ones at 30%.", "Moontouched ones heal." },
         { "They stun and slow you, so pull one at a time.", "They resist Frost.", "Skinnable." },
         { "They freeze you in place and slow you. Interrupt Frostbolt and Slow." },
+        { "Crushers stun you for 2 seconds.", "Pincers poison and slow you.", "Stay away from the hives. The silithids there are elite." },
     },
 }
 

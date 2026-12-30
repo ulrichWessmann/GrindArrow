@@ -103,6 +103,12 @@ function ns.addCampInfo(tooltip, camp)
     tooltip:AddDoubleLine("Coordinates", camp.x .. ", " .. camp.y, 1, 0.82, 0, 1, 1, 1)
     tooltip:AddDoubleLine("Gold per hour", camp.gold and "~" .. camp.gold or "no data", 1, 0.82, 0, 1, 1, 1)
 
+    if camp.star then
+        tooltip:AddLine(" ")
+        tooltip:AddLine("Top spot: " .. camp.star, 1, 0.82, 0, true)
+        tooltip:AddLine("Measured by Corealis, a Retribution Paladin with buffs.", 0.6, 0.6, 0.6, true)
+    end
+
     addTips(tooltip, camp.tips)
 
     if camp.drops then
