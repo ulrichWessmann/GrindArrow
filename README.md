@@ -35,7 +35,7 @@ Run `git pull` in the `GrindArrow` folder to update, then restart the game.
 
 - The camp outlines (`Outlines.lua`) and mob IDs (`Mobs.lua`) are built from [QuestieDB](https://github.com/Questie/QuestieDB) by the Questie team and contributors.
 - Mob abilities in `Tips.lua` were looked up in the [CMaNGOS Classic database](https://github.com/cmangos/classic-db).
-- The camp list started from [this grinding zones video](https://www.youtube.com/watch?v=ju0eX7sOCiE).
+- The camp list started from [this grinding zones video](https://www.youtube.com/watch?v=ju0eX7sOCiE), with more camps and tips from [Treymanblok's AOE leveling guide](https://www.youtube.com/watch?v=xXbuaMev_dk).
 
 This addon is not affiliated with Questie or Blizzard Entertainment.
 
