@@ -33,7 +33,7 @@ ns.brackets = {
     { min = 10, max = 12, camps = {
         { map = 1436, x = 46, y = 22.1, radius = 210, levels = "11-13", mobs = "Defias and kobolds", place = "Jangolode Mine" },
         { map = 1436, x = 55, y = 13.8, radius = 160, levels = "11-13", mobs = "Riverpaw gnolls", place = "North Westfall", drops = { 2589 } },
-        { map = 1432, x = 36.7, y = 20.6, radius = 270, levels = "10-14", mobs = "Tunnel Rat kobolds", place = "Silver Stream Mine", star = "15-17k XP per hour at level 10-12" },
+        { map = 1432, x = 36.7, y = 20.85, radius = 270, levels = "10-14", mobs = "Tunnel Rat kobolds", place = "Silver Stream Mine", star = "15-17k XP per hour at level 10-12" },
         { map = 1432, x = 32.5, y = 74.9, radius = 160, levels = "11-12", mobs = "Stonesplinter troggs", place = "Stonesplinter Valley" },
         { map = 1439, x = 42.7, y = 60.4, radius = 190, levels = "10-13", mobs = "Highborne ghosts", place = "South of Auberdine" },
         { map = 2521, x = 62, y = 50.4, radius = 270, levels = "10-11", mobs = "Al'Aketh guardians", place = "East Zephras Isle" },

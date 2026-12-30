@@ -76,6 +76,10 @@ function ns.showsQuests()
     return GrindArrowSettings.quests ~= false
 end
 
+function ns.usesRoutes()
+    return GrindArrowSettings.routes ~= false
+end
+
 function ns.openSettings()
     Settings.OpenToCategory(category:GetID())
 end
@@ -111,6 +115,9 @@ function ns.initSettings()
 
     local quests = Settings.RegisterAddOnSetting(category, "GrindArrow_Quests", "quests", GrindArrowSettings, Settings.VarType.Boolean, "Show quests from Questie", true)
     Settings.CreateCheckbox(category, quests, "Lists quests you can pick up for a camp and on the way there. Only works with Questie installed.")
+
+    local routes = Settings.RegisterAddOnSetting(category, "GrindArrow_Routes", "routes", GrindArrowSettings, Settings.VarType.Boolean, "Walking routes from Polestar", true)
+    Settings.CreateCheckbox(category, routes, "The arrow follows a real walking route and the map shows it with numbered pins. Only works with Polestar installed and its real walking paths turned on.")
 
     for _, key in ipairs(DIFFICULTY_ORDER) do
         local difficulty = ns.difficulties[key]

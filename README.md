@@ -3,6 +3,7 @@
 World of Warcraft: Forever addon that points to the nearest grinding camp for your level (Alliance, 1-60).
 
 - Arrow to the nearest camp, click it for the next one in the same zone
+- Walking route to the camp on the map with numbered pins, which the arrow follows (needs Polestar)
 - Map pins and outlines for the camps, with mobs, gold per hour and world drops
 - Stars on the top spots, with the XP and gold per hour someone really got there
 - Tips per camp: what to bring and which abilities to look out for
@@ -10,7 +11,7 @@ World of Warcraft: Forever addon that points to the nearest grinding camp for yo
 - Buffs window with the best (or budget) consumables for your level
 - Gear window with the best upgrades from your Auctionator scans, up to the price you set and for the stats you pick
 
-Uses Auctionator, Auctioneer, Questie and OpenMap when they are installed. None of them are required.
+Uses Auctionator, Auctioneer, Questie, Polestar and OpenMap when they are installed. None of them are required.
 
 ## Install
 
@@ -40,9 +41,10 @@ Run `git pull` in the `GrindArrow` folder to update, then restart the game.
 - Mob abilities in `Tips.lua` were looked up in the [CMaNGOS Classic database](https://github.com/cmangos/classic-db).
 - The camp list started from [this grinding zones video](https://www.youtube.com/watch?v=ju0eX7sOCiE), with more camps and tips from [Treymanblok's AOE leveling guide](https://www.youtube.com/watch?v=xXbuaMev_dk).
 - The stars are the best spots of [Corealis](https://www.youtube.com/@Corealis73), who grinded to 60 as a Retribution Paladin with buffs. The numbers are his, partly collected by [NOHITJEROME](https://www.youtube.com/watch?v=tpdWCh2w6T8).
+- The walking routes are calculated by the pathfinder of [Polestar](https://github.com/Polestar-Guides/polestar), which started from [Shortest Path Forever](https://github.com/cjber/shortest-path-forever) by Cillian Berragan.
 - Consumable levels and strengths are from [Wowhead](https://www.wowhead.com/forever/items/consumables/elixirs).
 
-This addon is not affiliated with Questie or Blizzard Entertainment.
+This addon is not affiliated with Questie, Polestar or Blizzard Entertainment.
 
 ## License
 

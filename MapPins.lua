@@ -55,7 +55,7 @@ local function getZoneDescription()
 end
 
 -- Where a zone sits on the open map: left, top, width and height (0 to 1), or nil if it is not on it
-local function getZoneRect(map)
+function ns.getZoneRect(map)
     local shownMap = WorldMapFrame:GetMapID()
     if map == shownMap then
         return 0, 0, 1, 1
@@ -239,6 +239,7 @@ local function drawOutlines()
     end
 
     outlineLayer:Show()
+    ns.refreshRoute()
 end
 
 local function drawWhenStill()
@@ -285,6 +286,7 @@ local function updateFrameLevels()
 
     baseLevel = level
     outlineLayer:SetFrameLevel(level)
+    ns.setRouteLevels(level + 1, level + 8)
     for _, pin in ipairs(pins) do
         pin.outline:SetFrameLevel(level + 1)
         pin.levelOffset = nil
@@ -302,7 +304,7 @@ end
 local function placePin(pin, canvas, canvasScale)
     local left, top, width, height
     if isWanted(pin) then
-        left, top, width, height = getZoneRect(pin.camp.map)
+        left, top, width, height = ns.getZoneRect(pin.camp.map)
     end
 
     if not left then
@@ -372,6 +374,7 @@ local function onZoom()
     local canvasScale = WorldMapFrame:GetCanvasScale()
 
     outlineLayer:Hide()
+    ns.hideRoute()
     for _, pin in ipairs(pins) do
         if pin:IsShown() then
             scalePin(pin, canvas, canvasScale)
@@ -476,6 +479,7 @@ EventUtil.ContinueOnAddOnLoaded("Blizzard_WorldMap", function()
 
     outlineLayer = CreateFrame("Frame", nil, WorldMapFrame:GetCanvas())
     outlineLayer:SetAllPoints()
+    ns.createRouteLayers()
 
     for _, bracket in ipairs(ns.brackets) do
         for index in ipairs(bracket.camps) do

@@ -239,8 +239,18 @@ local function showArrow(rotation)
     aura:Show()
 end
 
+local function getPinLine(route)
+    local pin = route.pins[route.nextPin]
+    if not pin then
+        return ""
+    end
+
+    return "\n|cff40b3ffPin " .. route.nextPin .. " of " .. #route.pins .. ", " .. math.floor(pin.along - route.passed) .. " yd|r"
+end
+
 local function update()
     if not bracket or GrindArrowDB.hidden then
+        ns.clearRoute()
         frame:Hide()
         return
     end
@@ -268,6 +278,7 @@ local function update()
     frame:Show()
 
     if campContinent ~= continent then
+        ns.clearRoute()
         hideArrow()
         text:SetText(title .. "\n|cffffffffTravel to " .. ns.getZoneName(camp.map) .. ", " .. getContinentName(camp.map) .. "|r" .. questLine)
         return
@@ -281,12 +292,22 @@ local function update()
     atCamp = isInsideOutline(camp) or (atCamp and distance <= camp.radius * 1.25)
 
     if atCamp then
+        ns.clearRoute()
         hideArrow()
         text:SetText(title .. "\n|cff40ff40At camp|r" .. questLine)
         return
     end
 
-    text:SetText(title .. "\n|cffffffff" .. ns.getZoneName(camp.map) .. ", " .. math.floor(distance) .. " yd|r" .. questLine)
+    -- Along the walking route if there is one, otherwise straight to the camp
+    local route = ns.updateRoute(camp, continent, playerX, playerY)
+    local pinLine = ""
+    if route then
+        north, west = route.aimX - playerX, route.aimY - playerY
+        distance = route.offset + route.length - route.passed
+        pinLine = getPinLine(route)
+    end
+
+    text:SetText(title .. "\n|cffffffff" .. ns.getZoneName(camp.map) .. ", " .. math.floor(distance) .. " yd|r" .. pinLine .. questLine)
 
     local facing = GetPlayerFacing()
     if not facing then
