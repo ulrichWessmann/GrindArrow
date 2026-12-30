@@ -1,218 +1,398 @@
 local _, ns = ...
 
--- Walking routes, calculated by Polestar's pathfinder when that addon is installed.
--- Without it, or when it finds no way, the arrow points straight at the camp.
+-- The way to a camp in legs: walks, flights, boats, the tram and portals. Polestar plans it when that addon is
+-- installed. Without it, or when it finds no way, the arrow points straight at the camp.
 
 local TRACK_INTERVAL = 0.2
 
--- Seconds until the next search, longer after one that found nothing
-local SEARCH_DELAY = 3
+-- Seconds until the next plan, and until a walk that was not found is tried again
+local PLAN_DELAY = 3
 local RETRY_DELAY = 30
+
+-- A plan starts with estimates. Each walk to the camp that gets measured can lead to a better one
+local MAX_PLANS = 4
 
 -- In yards
 local OFF_ROUTE = 40
-local LOOK_AHEAD = 20
-local TRACK_AHEAD = 150
-local SAME_PLACE = 2
+local REACHED = 12
+local LANDED = 200
+local DOCKED = 150
+local LEFT_BEHIND = 100
+local NO_WAY = 100000
 
--- How far the walk may bend away from the drawn line, and from the straight line between two pins (yards)
-local LINE_DETAIL = 4
-local PIN_DETAIL = 30
-local PIN_DETAIL_SHARE = 0.01 -- of the route's length, so long routes do not get dozens of pins
+-- A boat moves the player without them walking. After walking this many seconds away from the dock they are not on it
+local WALKED_AWAY = 10
 
-local route, wantedCamp, searching
+local ALLIANCE, HORDE = 1, 2
+
+local route, wantedCamp, search
 local searchId = 0
-local searchX, searchY
-local nextSearch, nextTrack = 0, 0
+local nextPlan, nextTrack = 0, 0
 
 function ns.getRoute()
     return route
 end
 
--- Distance from a position to the line between two points, and how far along that line it is (0 to 1)
-local function getDistanceToLine(x, y, from, to)
-    local lineX, lineY = to.x - from.x, to.y - from.y
-    local lengthSquared = lineX * lineX + lineY * lineY
-    local share = 0
-    if lengthSquared > 0 then
-        share = math.max(0, math.min(1, ((x - from.x) * lineX + (y - from.y) * lineY) / lengthSquared))
-    end
-
-    return math.sqrt((x - from.x - share * lineX) ^ 2 + (y - from.y - share * lineY) ^ 2), share
+local function isNear(place, continent, x, y, distance)
+    return place.continent == continent and (x - place.x) ^ 2 + (y - place.y) ^ 2 <= distance ^ 2
 end
 
--- Marks the points where the walk bends more than the given number of yards
-local function markBends(points, first, last, detail, marked)
-    local farthest, farthestDistance = nil, detail
+-- Asks Polestar for the fastest way. Prices are the measured walks to the camp in yards, by where they start
+local function askPlanner(camp, continent, x, y, prices)
+    local nav = Polestar.Nav
+    local campContinent, campX, campY = ns.getCampPosition(camp)
 
-    for index = first + 1, last - 1 do
-        local distance = getDistanceToLine(points[index].x, points[index].y, points[first], points[last])
-        if distance > farthestDistance then
-            farthest, farthestDistance = index, distance
+    return nav.PlanRoute({
+        c = continent,
+        wx = x,
+        wy = y,
+        map = C_Map.GetBestMapForUnit("player"),
+        target = { c = campContinent, wx = campX, wy = campY, map = camp.map },
+        faction = UnitFactionGroup("player") == "Alliance" and ALLIANCE or HORDE,
+        level = UnitLevel("player"),
+        speed = nav.travel.GroundSpeed(),
+        known = nav.GetKnownTaxiNodes(),
+        seen = nav.GetTaxiSeen(),
+        maybe = function(node)
+            return nav.TaxiMaybe(node.id)
+        end,
+        walkCost = function(_, startX, startY, isPlayer)
+            return prices[isPlayer and "player" or startX .. ":" .. startY]
+        end,
+    })
+end
+
+local function toPlace(point)
+    return { continent = point.c, x = point.wx, y = point.wy, z = point.z }
+end
+
+-- How close to the end a boat, tram or portal has arrived. Some portals only go to another floor
+local function getDockRange(leg)
+    if leg.from.continent ~= leg.to.continent then
+        return DOCKED
+    end
+
+    return math.min(DOCKED, math.sqrt((leg.from.x - leg.to.x) ^ 2 + (leg.from.y - leg.to.y) ^ 2) / 2)
+end
+
+-- Walks that follow each other become one leg, as the pathfinder knows the zone borders and lifts in between
+local function createLegs(steps)
+    local legs = {}
+
+    for _, step in ipairs(steps) do
+        local isWalk = step.kind == "walk" or step.kind == "lift"
+        local previous = legs[#legs]
+
+        if isWalk and previous and previous.walk then
+            previous.to = toPlace(step.to)
+            previous.label = step.label
+            previous.seconds = previous.seconds + step.seconds
+            previous.walk = ns.createWalk({ previous.from, previous.to })
+        else
+            local leg = { label = step.label, seconds = step.seconds, from = toPlace(step.from), to = toPlace(step.to) }
+            if isWalk then
+                -- A straight line until the pathfinder has found the way
+                leg.walk = ns.createWalk({ leg.from, leg.to })
+                leg.nextSearch = 0
+            else
+                leg.isFlight = step.kind == "fly"
+                leg.dockRange = getDockRange(leg)
+                leg.walkedAway = 0
+                leg.stops = {}
+                for _, stop in ipairs(step.stops or { step.from, step.to }) do
+                    table.insert(leg.stops, toPlace(stop))
+                end
+            end
+            table.insert(legs, leg)
         end
     end
 
-    if farthest then
-        marked[farthest] = true
-        markBends(points, first, farthest, detail, marked)
-        markBends(points, farthest, last, detail, marked)
+    return legs
+end
+
+-- None of this is in Polestar's public API, so an update of theirs could break it. Then it is a walk all the way
+local function planLegs(camp, continent, x, y, prices)
+    local planned, steps = pcall(askPlanner, camp, continent, x, y, prices)
+    if planned and steps and #steps > 0 then
+        return createLegs(steps)
+    end
+
+    local campContinent, campX, campY = ns.getCampPosition(camp)
+    if campContinent == continent and Polestar_NavEngine then
+        local from = { c = continent, wx = x, wy = y }
+        local to = { c = continent, wx = campX, wy = campY }
+
+        return createLegs({ { kind = "walk", seconds = 0, from = from, to = to } })
     end
 end
 
--- The first and last point plus the bends in between
-local function simplify(points, detail)
-    local marked = { [1] = true, [#points] = true }
-    markBends(points, 1, #points, detail, marked)
-
-    local kept = {}
-    for index, point in ipairs(points) do
-        if marked[index] then
-            table.insert(kept, point)
+-- Two plans with the same rides are the same plan
+local function describeRides(legs, first)
+    local rides = {}
+    for index = first, #legs do
+        if not legs[index].walk then
+            table.insert(rides, legs[index].label)
         end
     end
 
-    return kept
+    return table.concat(rides, " > ")
 end
 
--- Every point gets its distance from the start, measured along the walk
-local function measure(points)
-    local along = 0
+-- Numbered over the whole way: the bends of the walks, and where a ride starts and ends
+local function updatePins()
+    route.pins = {}
 
-    for index, point in ipairs(points) do
-        local previous = points[index - 1]
-        if previous then
-            along = along + math.sqrt((point.x - previous.x) ^ 2 + (point.y - previous.y) ^ 2)
+    for index, leg in ipairs(route.legs) do
+        if leg.walk then
+            for _, bend in ipairs(leg.walk.bends) do
+                table.insert(route.pins, { continent = leg.from.continent, x = bend.x, y = bend.y, leg = index, along = bend.along })
+            end
         end
-        point.along = along
-    end
 
-    return along
-end
-
-local function createRoute(camp, continent, walk)
-    local points = {}
-    for _, point in ipairs(walk) do
-        table.insert(points, { x = point.x, y = point.y })
-    end
-
-    points = simplify(points, LINE_DETAIL)
-    local length = measure(points)
-
-    -- The start and the camp itself do not need a pin
-    local pins = simplify(points, math.max(PIN_DETAIL, length * PIN_DETAIL_SHARE))
-    table.remove(pins, 1)
-    table.remove(pins)
-
-    return { camp = camp, continent = continent, points = points, pins = pins, length = length, passed = 0, offset = 0 }
-end
-
-local function getPointAt(along)
-    for index = 2, #route.points do
-        local from, to = route.points[index - 1], route.points[index]
-        if along < to.along then
-            local share = (along - from.along) / (to.along - from.along)
-            return from.x + (to.x - from.x) * share, from.y + (to.y - from.y) * share
+        if index < #route.legs then
+            local along = leg.walk and leg.walk.length or 0
+            table.insert(route.pins, { continent = leg.to.continent, x = leg.to.x, y = leg.to.y, leg = index, along = along })
         end
     end
-
-    local last = route.points[#route.points]
-
-    return last.x, last.y
 end
 
--- The first pin that has not been passed yet
-local function findNextPin()
+local function isPassed(pin)
+    if pin.leg ~= route.current then
+        return pin.leg < route.current
+    end
+
+    local walk = route.legs[pin.leg].walk
+
+    return walk ~= nil and pin.along <= walk.passed
+end
+
+local function updateNextPin()
+    local nextPin
     for index, pin in ipairs(route.pins) do
-        if pin.along > route.passed then
-            return index
-        end
-    end
-end
-
--- Finds the player on the part of the route that is still ahead, and not too far ahead, as a winding road can come
--- back next to itself. Where the way in and out of a dead end overlap, the way out counts
-local function followRoute(x, y)
-    local currentX, currentY = getPointAt(route.passed)
-    local current = { x = currentX, y = currentY, along = route.passed }
-    local closest, passed
-
-    for index = 2, #route.points do
-        local from, to = route.points[index - 1], route.points[index]
-        if to.along >= route.passed and from.along <= route.passed + TRACK_AHEAD then
-            if from.along < route.passed then
-                from = current
-            end
-
-            local distance, share = getDistanceToLine(x, y, from, to)
-            if not closest or distance <= closest + SAME_PLACE then
-                passed = from.along + (to.along - from.along) * share
-                closest = math.min(closest or distance, distance)
-            end
+        if not isPassed(pin) then
+            nextPin = index
+            break
         end
     end
 
-    route.offset = closest
-    route.passed = passed
-    route.aimX, route.aimY = getPointAt(passed + LOOK_AHEAD)
-
-    local nextPin = findNextPin()
     if nextPin ~= route.nextPin then
         route.nextPin = nextPin
         ns.refreshRoute()
     end
 end
 
-function ns.clearRoute()
-    if not wantedCamp then
-        return
-    end
-
-    -- An answer that is still on its way is ignored
+-- An answer that is still on its way is ignored
+local function stopSearch()
     searchId = searchId + 1
-    searching = false
-    wantedCamp = nil
+    if search then
+        pcall(Polestar_NavEngine.Cancel, search)
+        search = nil
+    end
+end
+
+local function useLegs(camp, legs, prices, plans)
+    stopSearch()
+    route = { camp = camp, legs = legs, current = 1, prices = prices, plans = plans }
+    nextTrack = 0
+    updatePins()
+    ns.refreshRoute()
+end
+
+-- Without a route a new plan follows after a few seconds
+local function dropRoute()
+    stopSearch()
     route = nil
     ns.refreshRoute()
 end
 
-local function search(camp, continent, x, y)
-    nextSearch = GetTime() + SEARCH_DELAY
-
-    -- Polestar loads its maps a moment after login, and never in combat
-    local finder = Polestar_NavEngine
-    if not finder or InCombatLockdown() or UnitOnTaxi("player") then
-        return
+function ns.clearRoute()
+    if wantedCamp then
+        wantedCamp = nil
+        dropRoute()
     end
+end
 
-    local _, campX, campY = ns.getCampPosition(camp)
+-- With the real length of the last walk another way can turn out to be faster
+local function improvePlan(continent, x, y, length)
+    local last = route.legs[#route.legs]
+    local start = #route.legs == 1 and "player" or last.from.x .. ":" .. last.from.y
+    route.prices[start] = length
+
+    local legs = planLegs(route.camp, continent, x, y, route.prices)
+    if legs and describeRides(legs, 1) ~= describeRides(route.legs, 1) then
+        useLegs(route.camp, legs, route.prices, route.plans + 1)
+    end
+end
+
+local function searchWalk(leg, continent, x, y)
+    local isCurrent = leg == route.legs[route.current]
+    local from = isCurrent and { x = x, y = y } or leg.from
+
     searchId = searchId + 1
-    searchX, searchY = x, y
     local id = searchId
 
-    local function onFound(walk)
+    local function onFound(path, reason)
         if id ~= searchId then
             return
         end
 
-        searching = false
-        if type(walk) ~= "table" or #walk < 2 then
-            nextSearch = GetTime() + RETRY_DELAY
-            return
+        search = nil
+        local length = reason == "unreachable" and NO_WAY
+        if type(path) == "table" and #path > 1 then
+            leg.nextSearch = math.huge
+            leg.isMeasured = true
+            leg.walk = ns.createWalk(path)
+            length = leg.walk.length
+            nextTrack = 0
+            updatePins()
+            ns.refreshRoute()
         end
 
-        route = createRoute(camp, continent, walk)
-        nextTrack = 0
-        ns.refreshRoute()
+        if length and leg == route.legs[#route.legs] and route.current == 1 and route.plans < MAX_PLANS then
+            improvePlan(continent, x, y, length)
+        end
     end
 
-    -- Not part of Polestar's public API, so an update of theirs could break this
+    leg.searchX, leg.searchY = from.x, from.y
+    leg.nextSearch = GetTime() + RETRY_DELAY
     local options = { profile = UnitFactionGroup("player"), style = "balanced" }
-    searching = pcall(finder.Find, continent, { x = x, y = y }, { x = campX, y = campY }, onFound, options)
+    local started, job = pcall(Polestar_NavEngine.Find, continent, from, leg.to, onFound, options)
+    search = started and job
 end
 
--- Only once the player has moved as well, otherwise standing next to a route that starts far away would search forever
-local function hasLeftRoute(x, y)
-    return route.offset > OFF_ROUTE and (x - searchX) ^ 2 + (y - searchY) ^ 2 > OFF_ROUTE ^ 2
+-- One walk at a time: the current one first, then the last, which can still change the plan, then the others.
+-- Polestar only has the maps of the continent the player is on
+local function searchNextWalk(continent, x, y)
+    if search or not Polestar_NavEngine or InCombatLockdown() or UnitOnTaxi("player") then
+        return
+    end
+
+    local function isOpen(leg)
+        return leg.walk and leg.from.continent == continent and GetTime() >= leg.nextSearch
+    end
+
+    local legs = route.legs
+    for _, leg in ipairs({ legs[route.current], legs[#legs] }) do
+        if isOpen(leg) then
+            searchWalk(leg, continent, x, y)
+            return
+        end
+    end
+
+    for index = route.current + 1, #legs do
+        if isOpen(legs[index]) then
+            searchWalk(legs[index], continent, x, y)
+            return
+        end
+    end
+end
+
+local function startNextLeg()
+    nextTrack = 0
+    route.current = route.current + 1
+
+    local leg = route.legs[route.current]
+    if not leg then
+        dropRoute()
+        return
+    end
+
+    if leg.walk and not leg.isMeasured then
+        leg.nextSearch = 0
+    end
+end
+
+-- The player left the route. The same rides from here only need a new walk, otherwise it is a new plan
+local function replan(continent, x, y)
+    nextPlan = GetTime() + PLAN_DELAY
+
+    route.prices.player = nil
+    local legs = planLegs(route.camp, continent, x, y, route.prices)
+    local leg = route.legs[route.current]
+    if legs and describeRides(legs, 1) == describeRides(route.legs, route.current) then
+        leg.nextSearch = 0
+        return
+    end
+
+    if legs then
+        useLegs(route.camp, legs, route.prices, 1)
+    end
+end
+
+local function followWalkLeg(leg, continent, x, y)
+    if leg.from.continent ~= continent then
+        dropRoute()
+        return
+    end
+
+    if not leg.isMeasured then
+        leg.walk = ns.createWalk({ { x = x, y = y }, leg.to })
+        updatePins()
+    end
+
+    ns.followWalk(leg.walk, x, y)
+    route.aimX, route.aimY = leg.walk.aimX, leg.walk.aimY
+
+    if route.current < #route.legs and isNear(leg.to, continent, x, y, REACHED) then
+        startNextLeg()
+        return
+    end
+
+    if leg.walk.offset <= OFF_ROUTE or search or InCombatLockdown() or GetTime() < nextPlan then
+        return
+    end
+
+    -- Only once the player has moved as well, otherwise standing next to a walk that starts far away would never end
+    if (x - leg.searchX) ^ 2 + (y - leg.searchY) ^ 2 > OFF_ROUTE ^ 2 then
+        replan(continent, x, y)
+    end
+end
+
+-- Waiting for a flight, boat or tram, or travelling on one
+local function followRide(leg, continent, x, y)
+    if not leg.isFlight and isNear(leg.to, continent, x, y, leg.dockRange) then
+        startNextLeg()
+        return
+    end
+
+    if isNear(leg.from, continent, x, y, LEFT_BEHIND) then
+        leg.walkedAway = 0
+        if not isNear(leg.from, continent, x, y, REACHED) then
+            route.aimX, route.aimY = leg.from.x, leg.from.y
+        end
+        return
+    end
+
+    if GetUnitSpeed("player") > 0 then
+        leg.walkedAway = leg.walkedAway + TRACK_INTERVAL
+    end
+
+    if leg.isFlight or leg.walkedAway > WALKED_AWAY then
+        dropRoute()
+    end
+end
+
+local function followRoute(continent, x, y)
+    local leg = route.legs[route.current]
+    route.aimX, route.aimY = nil, nil
+
+    if UnitOnTaxi("player") then
+        route.isFlying = true
+        return
+    end
+
+    if route.isFlying then
+        route.isFlying = false
+        if leg.isFlight and isNear(leg.to, continent, x, y, LANDED) then
+            startNextLeg()
+        else
+            dropRoute()
+        end
+    elseif leg.walk then
+        followWalkLeg(leg, continent, x, y)
+    else
+        followRide(leg, continent, x, y)
+    end
 end
 
 -- Called all the time while the player is on the way to a camp. Returns the route once there is one
@@ -225,17 +405,26 @@ function ns.updateRoute(camp, continent, x, y)
     if camp ~= wantedCamp then
         ns.clearRoute()
         wantedCamp = camp
-        nextSearch = 0
+        nextPlan = 0
     end
 
     local now = GetTime()
-    if route and now >= nextTrack then
-        nextTrack = now + TRACK_INTERVAL
-        followRoute(x, y)
+    if not route and now >= nextPlan and not UnitOnTaxi("player") and not InCombatLockdown() then
+        nextPlan = now + PLAN_DELAY
+        local legs = planLegs(camp, continent, x, y, {})
+        if legs then
+            useLegs(camp, legs, {}, 1)
+        end
     end
 
-    if not searching and now >= nextSearch and (not route or hasLeftRoute(x, y)) then
-        search(camp, continent, x, y)
+    if route and now >= nextTrack then
+        nextTrack = now + TRACK_INTERVAL
+        followRoute(continent, x, y)
+    end
+
+    if route then
+        updateNextPin()
+        searchNextWalk(continent, x, y)
     end
 
     return route

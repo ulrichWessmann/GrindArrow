@@ -2,7 +2,7 @@
 ## Title: GrindArrow
 ## Notes: Points you to an Alliance grinding camp for your level, with gold per hour and drops on the map.
 ## Author: Uls
-## Version: 1.21.0
+## Version: 1.22.0
 ## IconTexture: Interface\AddOns\GrindArrow\Arrow.tga
 ## OptionalDeps: Auctionator, OpenMap, Polestar
 ## SavedVariables: GrindArrowSettings
@@ -22,8 +22,10 @@ Timer.lua
 Buffs.lua
 Gear.lua
 GearWindow.lua
+Walk.lua
 Route.lua
 RouteMap.lua
+RouteMinimap.lua
 MapPins.lua
 MinimapButton.lua
 GrindArrow.lua

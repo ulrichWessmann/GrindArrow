@@ -80,6 +80,10 @@ function ns.usesRoutes()
     return GrindArrowSettings.routes ~= false
 end
 
+function ns.showsMinimapRoute()
+    return GrindArrowSettings.minimapRoute ~= false
+end
+
 function ns.openSettings()
     Settings.OpenToCategory(category:GetID())
 end
@@ -116,8 +120,11 @@ function ns.initSettings()
     local quests = Settings.RegisterAddOnSetting(category, "GrindArrow_Quests", "quests", GrindArrowSettings, Settings.VarType.Boolean, "Show quests from Questie", true)
     Settings.CreateCheckbox(category, quests, "Lists quests you can pick up for a camp and on the way there. Only works with Questie installed.")
 
-    local routes = Settings.RegisterAddOnSetting(category, "GrindArrow_Routes", "routes", GrindArrowSettings, Settings.VarType.Boolean, "Walking routes from Polestar", true)
-    Settings.CreateCheckbox(category, routes, "The arrow follows a real walking route and the map shows it with numbered pins. Only works with Polestar installed and its real walking paths turned on.")
+    local routes = Settings.RegisterAddOnSetting(category, "GrindArrow_Routes", "routes", GrindArrowSettings, Settings.VarType.Boolean, "Routes from Polestar", true)
+    Settings.CreateCheckbox(category, routes, "The arrow follows the fastest way with walks, flights and boats, and the map shows it with numbered pins. Only works with Polestar installed. Walks are straight lines when its real walking paths are turned off.")
+
+    local minimapRoute = Settings.RegisterAddOnSetting(category, "GrindArrow_MinimapRoute", "minimapRoute", GrindArrowSettings, Settings.VarType.Boolean, "Route on the minimap", true)
+    Settings.CreateCheckbox(category, minimapRoute, "Shows the walk you are on and its pins on the minimap as well.")
 
     for _, key in ipairs(DIFFICULTY_ORDER) do
         local difficulty = ns.difficulties[key]

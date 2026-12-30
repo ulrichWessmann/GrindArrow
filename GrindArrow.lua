@@ -239,13 +239,64 @@ local function showArrow(rotation)
     aura:Show()
 end
 
-local function getPinLine(route)
-    local pin = route.pins[route.nextPin]
-    if not pin then
-        return ""
+-- Flying over a camp is not arriving
+local function isAtCamp(camp, continent, x, y)
+    local campContinent, campX, campY = ns.getCampPosition(camp)
+    if campContinent ~= continent or UnitOnTaxi("player") then
+        return false
     end
 
-    return "\n|cff40b3ffPin " .. route.nextPin .. " of " .. #route.pins .. ", " .. math.floor(pin.along - route.passed) .. " yd|r"
+    -- Arriving means crossing the outline, leaving takes a bit more so the arrow does not flicker at the edge
+    local distance = math.sqrt((campX - x) ^ 2 + (campY - y) ^ 2)
+
+    return isInsideOutline(camp) or (atCamp and distance <= camp.radius * 1.25)
+end
+
+-- The last walk of a trip has no name of its own, it goes to the camp
+local function getLegName(route, leg)
+    if leg.label and leg.label ~= "" then
+        return leg.label
+    end
+
+    return ns.getZoneName(route.camp.map)
+end
+
+local function getRouteText(route)
+    local leg = route.legs[route.current]
+    local walk = leg.walk
+    local routeText = "|cffffffff" .. getLegName(route, leg)
+    if walk then
+        routeText = routeText .. ", " .. math.floor(walk.offset + walk.length - walk.passed) .. " yd"
+    end
+
+    local pin = route.pins[route.nextPin]
+    if not pin then
+        return routeText .. "|r"
+    end
+
+    routeText = routeText .. "|r\n|cff40b3ffPin " .. route.nextPin .. " of " .. #route.pins
+    if walk then
+        routeText = routeText .. ", " .. math.floor(pin.along - walk.passed) .. " yd"
+    end
+
+    return routeText .. "|r"
+end
+
+-- Where to walk to and what to say about it, along the route if there is one and otherwise straight to the camp
+local function getDirections(camp, continent, x, y)
+    local route = ns.updateRoute(camp, continent, x, y)
+    if route then
+        return getRouteText(route), route.aimX, route.aimY
+    end
+
+    local campContinent, campX, campY = ns.getCampPosition(camp)
+    if campContinent ~= continent then
+        return "|cffffffffTravel to " .. ns.getZoneName(camp.map) .. ", " .. getContinentName(camp.map) .. "|r"
+    end
+
+    local distance = math.sqrt((campX - x) ^ 2 + (campY - y) ^ 2)
+
+    return "|cffffffff" .. ns.getZoneName(camp.map) .. ", " .. math.floor(distance) .. " yd|r", campX, campY
 end
 
 local function update()
@@ -266,7 +317,6 @@ local function update()
     end
 
     local camp = bracket.camps[campIndex]
-    local campContinent, campX, campY = ns.getCampPosition(camp)
     local title = camp.mobs
     if #zoneCamps > 1 then
         title = title .. " (" .. getZonePosition() .. "/" .. #zoneCamps .. ")"
@@ -277,20 +327,7 @@ local function update()
 
     frame:Show()
 
-    if campContinent ~= continent then
-        ns.clearRoute()
-        hideArrow()
-        text:SetText(title .. "\n|cffffffffTravel to " .. ns.getZoneName(camp.map) .. ", " .. getContinentName(camp.map) .. "|r" .. questLine)
-        return
-    end
-
-    local north = campX - playerX
-    local west = campY - playerY
-    local distance = math.sqrt(north * north + west * west)
-
-    -- Arriving means crossing the outline, leaving takes a bit more so the arrow does not flicker at the edge
-    atCamp = isInsideOutline(camp) or (atCamp and distance <= camp.radius * 1.25)
-
+    atCamp = isAtCamp(camp, continent, playerX, playerY)
     if atCamp then
         ns.clearRoute()
         hideArrow()
@@ -298,26 +335,38 @@ local function update()
         return
     end
 
-    -- Along the walking route if there is one, otherwise straight to the camp
-    local route = ns.updateRoute(camp, continent, playerX, playerY)
-    local pinLine = ""
-    if route then
-        north, west = route.aimX - playerX, route.aimY - playerY
-        distance = route.offset + route.length - route.passed
-        pinLine = getPinLine(route)
-    end
-
-    text:SetText(title .. "\n|cffffffff" .. ns.getZoneName(camp.map) .. ", " .. math.floor(distance) .. " yd|r" .. pinLine .. questLine)
+    local directions, aimX, aimY = getDirections(camp, continent, playerX, playerY)
+    text:SetText(title .. "\n" .. directions .. questLine)
 
     local facing = GetPlayerFacing()
-    if not facing then
+    if not facing or not aimX then
         hideArrow()
         return
     end
 
     -- Facing runs anticlockwise from north, like the images of the arrow
-    local rotation = math.atan2(west, north) - facing
+    local rotation = math.atan2(aimY - playerY, aimX - playerX) - facing
     showArrow(rotation)
+end
+
+-- What is left of a trip with flights or boats
+local function addTrip(route)
+    if not route or #route.legs == 1 then
+        return
+    end
+
+    local seconds = 0
+    for index = route.current, #route.legs do
+        seconds = seconds + route.legs[index].seconds
+    end
+
+    GameTooltip:AddLine(" ")
+    GameTooltip:AddLine("The way there, about " .. math.ceil(seconds / 60) .. " min")
+    for index = route.current, #route.legs do
+        local leg = route.legs[index]
+        local isLastWalk = leg.walk and index == #route.legs
+        GameTooltip:AddLine(isLastWalk and "Walk to the camp" or leg.label, 1, 1, 1)
+    end
 end
 
 local function showTooltip()
@@ -327,6 +376,7 @@ local function showTooltip()
 
     GameTooltip:SetOwner(frame, "ANCHOR_RIGHT")
     ns.addCampInfo(GameTooltip, bracket.camps[campIndex])
+    addTrip(ns.getRoute())
     GameTooltip:AddLine(" ")
     if #zoneCamps > 1 then
         GameTooltip:AddLine("Left-click: next camp in this zone", 0.6, 0.6, 0.6)
@@ -401,7 +451,11 @@ events:SetScript("OnEvent", function(_, event, newLevel)
     restorePosition()
     levelBracket = findBracket()
     restoreTarget()
-    C_Timer.NewTicker(UPDATE_INTERVAL, update)
+    ns.createMinimapRoute()
+    C_Timer.NewTicker(UPDATE_INTERVAL, function()
+        update()
+        ns.drawMinimapRoute()
+    end)
 end)
 
 SLASH_GRINDARROW1 = "/grindarrow"

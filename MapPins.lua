@@ -55,7 +55,7 @@ local function getZoneDescription()
 end
 
 -- Where a zone sits on the open map: left, top, width and height (0 to 1), or nil if it is not on it
-function ns.getZoneRect(map)
+local function getZoneRect(map)
     local shownMap = WorldMapFrame:GetMapID()
     if map == shownMap then
         return 0, 0, 1, 1
@@ -304,7 +304,7 @@ end
 local function placePin(pin, canvas, canvasScale)
     local left, top, width, height
     if isWanted(pin) then
-        left, top, width, height = ns.getZoneRect(pin.camp.map)
+        left, top, width, height = getZoneRect(pin.camp.map)
     end
 
     if not left then
