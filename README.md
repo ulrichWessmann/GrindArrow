@@ -7,6 +7,7 @@ World of Warcraft: Forever addon that points to the nearest grinding camp for yo
 - Tips per camp: what to bring and which abilities to look out for
 - Grind timer with XP per hour compared to questing
 - Buffs window with the best (or budget) consumables for your level
+- Gear window with the best upgrades from your Auctionator scans, up to the price you set and for the stats you pick
 
 Uses Auctionator, Auctioneer, Questie and OpenMap when they are installed. None of them are required.
 
@@ -28,6 +29,7 @@ Run `git pull` in the `GrindArrow` folder to update, then restart the game.
 | `/garrow next` | Next camp in the zone |
 | `/garrow timer` | Grind timer |
 | `/garrow buffs` | Buffs window |
+| `/garrow gear` | Gear upgrades |
 | `/garrow settings` | Settings |
 | `/garrow reset` | Reset the arrow position |
 

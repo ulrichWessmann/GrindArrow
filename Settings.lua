@@ -95,10 +95,11 @@ function ns.initSettings()
     category = Settings.RegisterVerticalLayoutCategory("GrindArrow")
 
     local opacity = Settings.RegisterAddOnSetting(category, "GrindArrow_ModalOpacity", "modalOpacity", GrindArrowSettings, Settings.VarType.Number, "Window opacity", DEFAULT_OPACITY)
-    Settings.CreateSlider(category, opacity, createSliderOptions(0, 100, 5, "%"), "How solid the background of the grind timer and buffs windows is. The text always stays readable.")
+    Settings.CreateSlider(category, opacity, createSliderOptions(0, 100, 5, "%"), "How solid the background of the grind timer, buffs and gear windows is. The text always stays readable.")
     opacity:SetValueChangedCallback(function()
         ns.updateTimerOpacity()
         ns.updateBuffOpacity()
+        ns.updateGearOpacity()
     end)
 
     local levelRange = Settings.RegisterAddOnSetting(category, "GrindArrow_LevelRange", "levelRange", GrindArrowSettings, Settings.VarType.Number, "Nearby zones: level range", DEFAULT_LEVEL_RANGE)

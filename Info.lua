@@ -3,7 +3,7 @@ local _, ns = ...
 local WORLD_DROP_LINES = 4
 local WORLD_DROP_LEVEL_RANGE = 2
 
-local function formatGold(gold)
+function ns.formatGold(gold)
     if gold >= 10 then
         return math.floor(gold + 0.5) .. "g"
     end
@@ -17,6 +17,10 @@ local function formatGold(gold)
         return silver .. "s"
     end
 
+    if silver % 100 == 0 then
+        return silver / 100 .. "g"
+    end
+
     return math.floor(silver / 100) .. "g " .. silver % 100 .. "s"
 end
 
@@ -24,7 +28,7 @@ end
 function ns.addPriceLine(tooltip, itemID)
     local live = ns.getLivePrice(itemID)
     if live then
-        tooltip:AddDoubleLine("Auction house", formatGold(live), 0.6, 0.6, 0.6, 1, 1, 1)
+        tooltip:AddDoubleLine("Auction house", ns.formatGold(live), 0.6, 0.6, 0.6, 1, 1, 1)
     end
 end
 
@@ -32,12 +36,12 @@ end
 local function addItemLine(tooltip, item, itemID, r, g, b)
     local live = ns.getLivePrice(itemID)
     if live then
-        tooltip:AddDoubleLine(item.name, formatGold(live), r, g, b, 1, 1, 1)
+        tooltip:AddDoubleLine(item.name, ns.formatGold(live), r, g, b, 1, 1, 1)
         return false
     end
 
     if item.price then
-        tooltip:AddDoubleLine(item.name, "~" .. formatGold(item.price), r, g, b, 0.6, 0.6, 0.6)
+        tooltip:AddDoubleLine(item.name, "~" .. ns.formatGold(item.price), r, g, b, 0.6, 0.6, 0.6)
         return true
     end
 
@@ -77,7 +81,7 @@ local function addTips(tooltip, tips)
 
     if tips.bring then
         local price = ns.getLivePrice(tips.bring.id)
-        local details = "level " .. tips.bring.level .. (price and ", " .. formatGold(price) or "")
+        local details = "level " .. tips.bring.level .. (price and ", " .. ns.formatGold(price) or "")
         tooltip:AddLine("Bring " .. tips.bring.name .. " (" .. details .. "): " .. tips.why .. ".", 0.4, 0.8, 1, true)
     end
 

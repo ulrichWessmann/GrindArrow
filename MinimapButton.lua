@@ -43,6 +43,7 @@ local function openMenu()
         menu:CreateTitle("Tools")
         menu:CreateButton("Grind timer", ns.toggleTimerWindow)
         menu:CreateButton("Buffs", ns.toggleBuffWindow)
+        menu:CreateButton("Gear upgrades", ns.toggleGearWindow)
         menu:CreateButton("Settings", ns.openSettings)
     end)
 end

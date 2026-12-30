@@ -365,6 +365,7 @@ events:SetScript("OnEvent", function(_, event, newLevel)
         end
         ns.updateZoneCamps()
         ns.refreshPins()
+        ns.updateGearWindow()
         return
     end
 
@@ -374,6 +375,7 @@ events:SetScript("OnEvent", function(_, event, newLevel)
     ns.initSettings()
     ns.initTimer()
     ns.initBuffs()
+    ns.initGearWindow()
     ns.initMinimapButton()
     restorePosition()
     levelBracket = findBracket()
@@ -390,6 +392,8 @@ SlashCmdList.GRINDARROW = function(message)
         ns.toggleTimerWindow()
     elseif message == "buffs" then
         ns.toggleBuffWindow()
+    elseif message == "gear" then
+        ns.toggleGearWindow()
     elseif message == "settings" then
         ns.openSettings()
     elseif message == "reset" then
