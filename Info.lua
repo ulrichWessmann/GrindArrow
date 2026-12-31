@@ -3,6 +3,29 @@ local _, ns = ...
 local WORLD_DROP_LINES = 4
 local WORLD_DROP_LEVEL_RANGE = 2
 
+-- Zones that belong to a faction. On PvP realms the other one can be attacked there at any time
+local TERRITORIES = {
+    [1411] = "Horde", -- Durotar
+    [1412] = "Horde", -- Mulgore
+    [1413] = "Horde", -- The Barrens
+    [1420] = "Horde", -- Tirisfal Glades
+    [1421] = "Horde", -- Silverpine Forest
+    [1426] = "Alliance", -- Dun Morogh
+    [1429] = "Alliance", -- Elwynn Forest
+    [1432] = "Alliance", -- Loch Modan
+    [1436] = "Alliance", -- Westfall
+    [1438] = "Alliance", -- Teldrassil
+    [1439] = "Alliance", -- Darkshore
+}
+
+-- The faction that owns the zone of a camp, or nil if it is the player's own or nobody's
+function ns.getEnemyTerritory(camp)
+    local owner = TERRITORIES[camp.map]
+    if owner ~= UnitFactionGroup("player") then
+        return owner
+    end
+end
+
 function ns.formatGold(gold)
     if gold >= 10 then
         return math.floor(gold + 0.5) .. "g"
@@ -95,6 +118,12 @@ function ns.addCampInfo(tooltip, camp)
 
     tooltip:SetText(camp.mobs)
     tooltip:AddLine(camp.place .. ", " .. ns.getZoneName(camp.map), 1, 1, 1)
+
+    local territory = ns.getEnemyTerritory(camp)
+    if territory then
+        tooltip:AddLine(territory .. " territory", 1, 0.3, 0.3)
+    end
+
     tooltip:AddDoubleLine("Mob level", camp.levels, 1, 0.82, 0, 1, 1, 1)
 
     local color = ns.getDifficultyColor(camp)

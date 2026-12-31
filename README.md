@@ -1,10 +1,11 @@
 # GrindArrow
 
-World of Warcraft: Forever addon that points to the nearest grinding camp for your level (Alliance, 1-60).
+World of Warcraft: Forever addon that points to the nearest grinding camp for your level (1-60). Made for Alliance: Horde can use it too, but has no camps of its own for the first levels.
 
 - Arrow to the nearest camp, click it for the next one in the same zone
 - Fastest way to the camp with walks, flights and boats, on the map and minimap with numbered pins, which the arrow follows (needs Polestar)
 - Map pins and outlines for the camps, with mobs, gold per hour and world drops
+- Hides camps whose mobs are friendly to your faction, and marks the ones in enemy territory
 - Stars on the top spots, with the XP and gold per hour someone really got there
 - Tips per camp: what to bring and which abilities to look out for
 - Grind timer with XP per hour compared to questing

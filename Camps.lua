@@ -3,6 +3,7 @@ local _, ns = ...
 -- Camps are tried in order: the first is the default, clicking the arrow moves to the next.
 -- map = uiMapID, x/y = map coordinates, radius = yards from the centre to the furthest edge of its outline (Outlines.lua).
 -- gold = estimated gold per hour (left out where nobody has published one), drops = item IDs from Items.lua.
+-- only = the faction that can attack the mobs, for the other one they are friendly and the camp is hidden.
 -- star = one of the best spots of Corealis, who grinded to 60 as a Retribution Paladin with buffs, and what he got there.
 ns.brackets = {
     { min = 1, max = 4, camps = {
@@ -52,6 +53,7 @@ ns.brackets = {
         { map = 1433, x = 51.2, y = 59.5, radius = 300, levels = "16-20", mobs = "Murlocs", place = "Lake Everstill" },
         { map = 1439, x = 59, y = 20.8, radius = 290, levels = "18-20", mobs = "Stormscale naga", place = "North-east Darkshore" },
         { map = 1433, x = 52.2, y = 76.3, radius = 290, levels = "17-19", mobs = "Dire condors and whelps", place = "South Redridge", star = "18-26k XP per hour at level 18-20" },
+        { map = 1421, x = 66.3, y = 26.9, radius = 330, levels = "16-19", mobs = "Rot Hide gnolls", place = "Fenris Isle", note = "Watch for Thule Ravenclaw, a level 24 elite." },
     } },
     { min = 20, max = 23, camps = {
         { map = 1437, x = 60.3, y = 71.7, radius = 300, levels = "20-23", mobs = "Mosshide gnolls", place = "Mosshide Fen, south", gold = "1.6g", drops = { 4306, 2592 } },
@@ -75,8 +77,9 @@ ns.brackets = {
         { map = 1433, x = 76.1, y = 51.8, radius = 180, levels = "23-26", mobs = "Shadowhide gnolls", place = "East of Stonewatch", drops = { 4306, 2592 }, note = "Stay out of Stonewatch Keep next to it. The orcs in there are elite." },
         { map = 1442, x = 32.2, y = 65, radius = 330, levels = "23-27", mobs = "Bloodfury harpies", place = "Charred Vale", gold = "10-12g", star = "28-34k XP per hour at level 25-28", drops = { 2592 } },
         { map = 1440, x = 39.2, y = 34, radius = 290, levels = "23-24", mobs = "Thistlefur furbolgs", place = "Thistlefur Village" },
-        { map = 1440, x = 59.9, y = 54.4, radius = 270, levels = "24-25", mobs = "Laughing Sisters", place = "Central Ashenvale" },
+        { map = 1440, x = 59.9, y = 54.4, radius = 270, levels = "24-25", mobs = "Laughing Sisters", place = "Central Ashenvale", only = "Horde" },
         { map = 1441, x = 43.1, y = 36.5, radius = 290, levels = "24-28", mobs = "Galak centaurs", place = "Splithoof Crag", note = "Elite elementals up to level 40 can appear on the west side." },
+        { map = 1424, x = 32.9, y = 41.5, radius = 220, levels = "22-26", mobs = "Hillsbrad farmers and footmen", place = "Hillsbrad Fields", only = "Horde" },
     } },
     { min = 28, max = 29, camps = {
         { map = 1431, x = 18, y = 34.7, radius = 280, levels = "26-29", mobs = "Undead", place = "Raven Hill Cemetery", drops = { 4306, 2592 } },
@@ -86,6 +89,7 @@ ns.brackets = {
         { map = 1440, x = 79.9, y = 47.8, radius = 280, levels = "26-30", mobs = "Satyrs", place = "East Ashenvale" },
         { map = 1440, x = 79, y = 82.5, radius = 320, levels = "29-30", mobs = "Demons", place = "Demon Fall Canyon" },
         { map = 1441, x = 12.1, y = 36.7, radius = 300, levels = "28-31", mobs = "Highperch wyverns", place = "Highperch" },
+        { map = 1424, x = 29.5, y = 56.1, radius = 200, levels = "26-28", mobs = "Hillsbrad miners", place = "Azurelode Mine", only = "Horde" },
     } },
     { min = 30, max = 33, camps = {
         { map = 1434, x = 32.7, y = 13.8, radius = 310, levels = "30-35", mobs = "Tigers and panthers", place = "North-west Stranglethorn", gold = "7g", drops = { 1688, 1686, 12202 } },
@@ -98,13 +102,14 @@ ns.brackets = {
         { map = 1441, x = 78.1, y = 58.6, radius = 350, levels = "30-35", mobs = "Scorpids, basilisks and tortoises", place = "Shimmering Flats, north" },
         { map = 1416, x = 58.4, y = 68, radius = 110, levels = "32-35", mobs = "Syndicate", place = "East Alterac", drops = { 4306 }, note = "Small camp. Rotate with the other camps in South Alterac." },
         { map = 1416, x = 34.3, y = 84.7, radius = 270, levels = "32-34", mobs = "Mountain lions", place = "South-west Alterac", note = "Small camp. Rotate with the other camps in South Alterac." },
+        { map = 1417, x = 55.5, y = 39, radius = 130, levels = "30-32", mobs = "Dabyrie laborers and militia", place = "Dabyrie's Farmstead", only = "Horde" },
     } },
     { min = 34, max = 37, camps = {
         { map = 1435, x = 14, y = 61.7, radius = 150, levels = "34-36", mobs = "Dreaming whelps", place = "West Swamp of Sorrows", drops = { 8498, 4402 }, note = "Only about 13 spawns. Move on if someone is here." },
         { map = 1417, x = 67.6, y = 76.8, radius = 300, levels = "32-36", mobs = "Witherbark trolls", place = "Witherbark Village", gold = "3g", drops = { 4306, 4338, 11166 } },
         { map = 1434, x = 38.7, y = 37.2, radius = 300, levels = "37-38", mobs = "Panthers and tigresses", place = "East of Grom'gol", gold = "7g", drops = { 1688, 1686, 12202 } },
         { map = 1445, x = 57.3, y = 14, radius = 270, levels = "35-38", mobs = "Mirefin murlocs", place = "Dreadmurk Shore", note = "Some Dustwallow murlocs were slowed on 5 November." },
-        { map = 1417, x = 61.7, y = 57.3, radius = 180, levels = "33-35", mobs = "Hammerfall orcs", place = "Go'Shek Farm", gold = "11g", star = "42-46k XP per hour at level 35-36", drops = { 4306 }, note = "Close to the Horde base at Hammerfall, and popular." },
+        { map = 1417, x = 61.7, y = 57.3, radius = 180, levels = "33-35", mobs = "Hammerfall orcs", place = "Go'Shek Farm", only = "Alliance", gold = "11g", star = "42-46k XP per hour at level 35-36", drops = { 4306 }, note = "Close to the Horde base at Hammerfall, and popular." },
         { map = 1416, x = 49.6, y = 39.5, radius = 290, levels = "34-36", mobs = "Crushridge ogres", place = "Central Alterac, north", drops = { 4306 }, note = "The Maulers and Mages further in are elite." },
         { map = 1416, x = 50, y = 56.4, radius = 230, levels = "34-36", mobs = "Crushridge ogres", place = "Central Alterac, south", drops = { 4306 }, note = "The Maulers and Mages further in are elite." },
         { map = 2548, x = 50.2, y = 78.3, radius = 200, levels = "36-38", mobs = "Mudfin murlocs", place = "South Riverglades" },
@@ -112,6 +117,8 @@ ns.brackets = {
         { map = 1418, x = 55.7, y = 54.9, radius = 310, levels = "35-38", mobs = "Crag coyotes", place = "Central Badlands" },
         { map = 1441, x = 78.9, y = 87.3, radius = 390, levels = "32-35", mobs = "Scorpids, basilisks and tortoises", place = "Shimmering Flats, south", gold = "6.5g", star = "41-42k XP per hour at level 34-35", note = "Popular, so look for an empty layer. Hardly any herbs or ore." },
         { map = 2548, x = 53.3, y = 84.6, radius = 260, levels = "36-38", mobs = "Plains coyotes", place = "South coast of Riverglades" },
+        { map = 1445, x = 35.7, y = 53.9, radius = 120, levels = "37-37", mobs = "Theramore Deserters", place = "Tower in South-west Dustwallow", only = "Horde" },
+        { map = 2548, x = 45.9, y = 81, radius = 200, levels = "34-36", mobs = "Meadowsbrook farmhands", place = "South-west Riverglades", only = "Horde", note = "Watch for Reginald Holmsby, a level 38 rare." },
     } },
     { min = 38, max = 40, camps = {
         { map = 2548, x = 30, y = 73, radius = 170, levels = "39-42", mobs = "Cinderscale whelps", place = "Cinderscale cave", gold = "35g with Skinning", drops = { 4402, 281650 }, note = "Entrance near 30, 70. Watch for Scaldaron, a level 43 rare elite." },
@@ -124,6 +131,7 @@ ns.brackets = {
         { map = 1445, x = 32.9, y = 22.2, radius = 200, levels = "35-39", mobs = "Darkmist spiders", place = "Darkmist Cavern", gold = "25g", star = "52k XP per hour at level 38-40" },
         { map = 1418, x = 42.2, y = 29.4, radius = 160, levels = "37-39", mobs = "Shadowforge dwarves", place = "Angor Fortress", gold = "18g", star = "56k XP per hour at level 42-43", drops = { 4306, 4338 } },
         { map = 1435, x = 74.5, y = 78.6, radius = 270, levels = "40-41", mobs = "Tarantulas and tangled horrors", place = "South-east Swamp of Sorrows" },
+        { map = 2548, x = 47.9, y = 67.2, radius = 260, levels = "38-39", mobs = "Farholde scouts and priests", place = "West Riverglades", only = "Horde", note = "Watch for Ghostmaw, a level 42 elite." },
     } },
     { min = 41, max = 43, camps = {
         { map = 1445, x = 44.7, y = 78.2, radius = 300, levels = "41-43", mobs = "Searing whelps", place = "Wyrmbog, south", gold = "19g", drops = { 10822, 4402 } },

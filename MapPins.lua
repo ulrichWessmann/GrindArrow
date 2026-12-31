@@ -4,6 +4,7 @@ local TARGET_PIN_SIZE = 30
 local LEVEL_PIN_SIZE = 24
 local OTHER_PIN_SIZE = 16
 local STAR_SHARE = 0.85 -- of the pin it sits on
+local EMBLEM_SHARE = 0.7
 
 local LINE_THICKNESS = 4
 local TARGET_LINE_THICKNESS = 7
@@ -89,7 +90,7 @@ end
 
 local function isWanted(pin)
     local mode = getZoneMode()
-    if GrindArrowDB.hidden or mode == "off" then
+    if GrindArrowDB.hidden or mode == "off" or not ns.isAvailable(pin.camp) then
         return false
     end
 
@@ -143,6 +144,11 @@ local function createPin(bracket, index)
         pin.star:SetTexture("Interface\\AddOns\\GrindArrow\\Star.tga")
         pin.star:SetPoint("CENTER", pin, "TOP", 0, 3)
     end
+
+    -- The emblem of the other faction on camps in its territory
+    pin.emblem = pin:CreateTexture(nil, "OVERLAY", nil, 1)
+    pin.emblem:SetTexCoord(0, 0.66, 0, 0.66)
+    pin.emblem:SetPoint("CENTER", pin, "BOTTOMRIGHT", 0, 3)
 
     pin.label = pin:CreateFontString(nil, "OVERLAY", "NumberFontNormalSmall")
     pin.label:SetPoint("TOP", pin, "BOTTOM", 0, 0)
@@ -322,6 +328,13 @@ local function placePin(pin, canvas, canvasScale)
         size, levelOffset = TARGET_PIN_SIZE, 4
     elseif ns.isLevelBracket(pin.bracket) then
         size, levelOffset = LEVEL_PIN_SIZE, 3
+    end
+
+    local territory = ns.getEnemyTerritory(pin.camp)
+    pin.emblem:SetShown(territory ~= nil)
+    if territory then
+        pin.emblem:SetTexture("Interface\\TargetingFrame\\UI-PVP-" .. territory)
+        pin.emblem:SetSize(size * EMBLEM_SHARE, size * EMBLEM_SHARE)
     end
 
     -- Stars go over the other pins and can be hovered and clicked as well

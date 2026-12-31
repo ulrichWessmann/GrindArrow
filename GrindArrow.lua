@@ -80,6 +80,10 @@ function ns.getLevel()
     return level
 end
 
+function ns.isAvailable(camp)
+    return not camp.only or camp.only == UnitFactionGroup("player")
+end
+
 local function findBracket()
     for _, candidate in ipairs(ns.brackets) do
         if level >= candidate.min and level <= candidate.max then
@@ -94,7 +98,7 @@ local function findNearestCamp(playerContinent, playerX, playerY)
 
     for index, camp in ipairs(bracket.camps) do
         local continent, x, y = ns.getCampPosition(camp)
-        if continent == playerContinent then
+        if continent == playerContinent and ns.isAvailable(camp) then
             local distance = math.sqrt((x - playerX) ^ 2 + (y - playerY) ^ 2)
             if not nearest or distance < nearestDistance then
                 nearest, nearestDistance = index, distance
@@ -119,7 +123,7 @@ function ns.updateZoneCamps()
         for index, camp in ipairs(candidate.camps) do
             local key = camp.mobs .. camp.place
             local wanted = camp.map == current.map and not seen[key] and (candidate == bracket or ns.isNearby(camp))
-            if camp == current or wanted then
+            if camp == current or (wanted and ns.isAvailable(camp)) then
                 seen[key] = true
                 table.insert(zoneCamps, { bracket = candidate, index = index, camp = camp })
             end
@@ -153,7 +157,8 @@ local function restoreTarget()
     local target = GrindArrowDB.target
     if target then
         for _, candidate in ipairs(ns.brackets) do
-            if candidate.min == target.min and candidate.camps[target.index] then
+            local camp = candidate.camps[target.index]
+            if candidate.min == target.min and camp and ns.isAvailable(camp) then
                 useBracket(candidate, target.index)
                 return
             end

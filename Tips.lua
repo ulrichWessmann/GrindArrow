@@ -56,6 +56,7 @@ local campTips = {
         { "Tidecallers heal and freeze you in place. Kill them first.", "All of them run for help at low health." },
         { "Sorceresses slow you with Frostbolt.", "Myrmidons knock you down." },
         { "Condors stun you for 2 seconds.", "Whelps cast Fireball.", "Spread out, but a relaxed place to grind." },
+        { "Plague Weavers give you a disease that lowers your stats." },
     },
     [20] = {
         { bring = JUNGLE_REMEDY, why = "cures Spirit Decay from the Mongrels, which lowers your Spirit for 20 minutes", "Mistweavers slow you with Frostbolt." },
@@ -81,6 +82,7 @@ local campTips = {
         { "Shamans heal. Kill or interrupt them first.", "They burn melee attackers.", "Most of them run for help at low health." },
         { "They resist Fire, Frost, Nature and Shadow, but not Arcane.", "They run for help at low health." },
         { "Windchasers stun you for 10 seconds and heal. Kill or interrupt them first.", "Wranglers hold you in place with a net.", "They respawn very fast." },
+        { "Farmers disarm you.", "Councilmen freeze you in place and cast Frostbolt. Kill them first.", "They run for help at low health." },
     },
     [28] = {
         { bring = JUNGLE_REMEDY, why = "cures the disease of the Plague Spreaders and the poison of the Raiders", "Skeletal Healers heal. Kill them first.", "Rotted Ones release worms when they die." },
@@ -90,6 +92,7 @@ local campTips = {
         { "Hellcallers rain fire on you or summon demons. Kill them first.", "Shadowstalkers are stealthed and stun you.", "Don't rest inside the camp." },
         { "Searing Infernals are immune to Fire and burn melee attackers.", "Felguards knock you down.", "Lashers cast Shadow Bolt." },
         { bring = POISON_CLEANSING, why = "the wyverns poison you", "Spread out, so big pulls take a while.", "Skinnable." },
+        { "Miners lower your armor.", "Sentries call for help." },
     },
     [30] = {
         { "Skinnable.", "Elder Tigers make you bleed." },
@@ -102,6 +105,7 @@ local campTips = {
         { "Flat and open, so you see every mob from far away.", "Crystalhides burn your mana.", "Skinnable." },
         { "Thieves disarm you.", "Wizards polymorph you. Kill them first.", "The Syndicate hit harder from behind, so face them while you pull." },
         { "No special attacks.", "Skinnable." },
+        { "No special attacks." },
     },
     [34] = {
         { "Dreaming Whelps put you to sleep. Fight them one at a time.", "They resist Shadow, and Dreaming Whelps also resist Nature.", "Skinnable." },
@@ -116,6 +120,8 @@ local campTips = {
         { "Feral ones can attack twice at once.", "Skinnable." },
         { "Crystalhides burn your mana.", "Scorpid Terrors fear you.", "Skinnable." },
         {},
+        { "No special attacks." },
+        {},
     },
     [38] = {
         {},
@@ -128,6 +134,7 @@ local campTips = {
         { bring = POISON_CLEANSING, why = "they all poison you", "Silkspinners hold you in place.", "Look for ore veins and chests in the cave." },
         { "Chanters put you to sleep, heal and shield. Kill or interrupt them first.", "All of them run for help at low health.", "Ambassador Infernus inside is a level 42 elite." },
         { bring = POISON_CLEANSING, why = "the tarantulas poison you", "Fatal Bite drains your health." },
+        {},
     },
     [41] = {
         { "Hatchlings resist Fire, Searing Whelps resist Nature.", "Skinnable." },
