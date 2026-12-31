@@ -69,6 +69,7 @@ local campTips = {
         { bring = JUNGLE_REMEDY, why = "cures Fevered Fatigue, a disease that lowers your Intellect and Spirit", "Geomancers slow you with Frostbolt. Kill them first." },
         { "Stalkers are stealthed. Don't rest inside the camp.", "Seers place a healing totem. Kill them first." },
         { "Stags don't attack first, so you decide how many to pull.", "Skinnable." },
+        { bring = JUNGLE_REMEDY, why = "cures Rabies from the Rabid gnolls, which halves your health regeneration for 10 minutes", "They resist Shadow." },
     },
     [24] = {
         { "They resist Fire. Lost Whelps are immune to Shadow.", "Crimson Whelps burn melee attackers.", "Skinnable." },
@@ -99,6 +100,8 @@ local campTips = {
         { "Thieves disarm you.", "The Syndicate hit harder from behind, so face them while you pull.", "The mountain lions can be skinned." },
         { "They enrage at low health. Finish them quickly.", "Rogues are stealthed. Don't rest inside the camp.", "Hellcallers cast fire spells. Kill them first." },
         { "Flat and open, so you see every mob from far away.", "Crystalhides burn your mana.", "Skinnable." },
+        { "Thieves disarm you.", "Wizards polymorph you. Kill them first.", "The Syndicate hit harder from behind, so face them while you pull." },
+        { "No special attacks.", "Skinnable." },
     },
     [34] = {
         { "Dreaming Whelps put you to sleep. Fight them one at a time.", "They resist Shadow, and Dreaming Whelps also resist Nature.", "Skinnable." },
@@ -112,18 +115,19 @@ local campTips = {
         {},
         { "Feral ones can attack twice at once.", "Skinnable." },
         { "Crystalhides burn your mana.", "Scorpid Terrors fear you.", "Skinnable." },
-        { "Oracles heal for a lot. Kill or interrupt them first.", "Muckdwellers give you a disease that hurts over time." },
+        {},
     },
     [38] = {
         {},
         { "Mystics heal. Kill or interrupt them first.", "Warriors interrupt your casting." },
-        { "Immune to Nature damage and bleeds, so a Rogue's damage poisons, Rupture and Garrote do nothing." },
+        { "Immune to Nature damage, so a Rogue's damage poisons do nothing." },
         { "Shamans drop healing and fire totems. Kill the totems.", "Bonesnappers interrupt your casting." },
         { "Immune to Nature damage, so a Rogue's damage poisons do nothing." },
         { "They enrage at low health. Finish them quickly." },
         { bring = POISON_CLEANSING, why = "they poison you", "Fatal Bite drains your health." },
         { bring = POISON_CLEANSING, why = "they all poison you", "Silkspinners hold you in place.", "Look for ore veins and chests in the cave." },
         { "Chanters put you to sleep, heal and shield. Kill or interrupt them first.", "All of them run for help at low health.", "Ambassador Infernus inside is a level 42 elite." },
+        { bring = POISON_CLEANSING, why = "the tarantulas poison you", "Fatal Bite drains your health." },
     },
     [41] = {
         { "Hatchlings resist Fire, Searing Whelps resist Nature.", "Skinnable." },
@@ -132,6 +136,8 @@ local campTips = {
         { "Oracles heal. Kill or interrupt them first.", "Inkspewers halve your chance to hit.", "Flesheaters enrage and hit harder." },
         {},
         { "Watch for the elites Ghostmaw, Chogg'Zac and Mad Marrius, level 41 to 42.", "A big camp that respawns fast enough to keep pulling." },
+        { "Oracles heal. Kill or interrupt them first.", "Inkspewers halve your chance to hit.", "Flesheaters enrage and hit harder." },
+        { "Oracles heal. Kill or interrupt them first.", "Inkspewers halve your chance to hit.", "Flesheaters enrage and hit harder." },
     },
     [44] = {
         { "Swashbucklers and Kidnappers disarm you.", "Freebooters shoot. Kill them first." },
@@ -141,6 +147,8 @@ local campTips = {
         { "Bombardiers stop to throw dynamite." },
         { "Brutes knock you back.", "Ogre Mages slow you and make the others attack faster. Kill them first." },
         { "They stun you and hit hard, so it gets easier from level 45.", "Look for ore veins in the cave.", "Skinnable." },
+        { bring = PURIFICATION, why = "cures the disease of the Jade Oozes, which slows your attacks and movement", "They resist Nature, so a Rogue's damage poisons do very little." },
+        { bring = PURIFICATION, why = "cures the disease of the Jade Oozes, which slows your attacks and movement", "They resist Nature, so a Rogue's damage poisons do very little." },
     },
     [48] = {
         { "Windcallers stun you for up to 10 seconds. Kill or interrupt them first." },
@@ -162,7 +170,6 @@ local campTips = {
         { "Skeletal Terrors fear you. Kill them alone, away from other packs.", "Rotting Cadavers release worms when they die." },
         { "Oracles heal. Kill or interrupt them first.", "Pincers make you bleed.", "Lord Arkkoroc is a level 60 elite." },
         { bring = PURIFICATION, why = "removes their Curse of Agony", "Look for herbs and ore around the lake.", "The numbers are from half an hour of grinding." },
-        { "They resist Arcane.", "Tainted Oozes give you a disease that slows your attacks." },
     },
     [55] = {
         { "Take the quests Kindling, Kinda and Leaves to Ligatures first. Both count here." },
