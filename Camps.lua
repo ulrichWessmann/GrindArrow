@@ -45,6 +45,7 @@ ns.brackets = {
         { map = 1436, x = 45.2, y = 11.2, radius = 240, levels = "13-14", mobs = "Sand crawlers", place = "Longshore" },
         { map = 1432, x = 35.4, y = 89.8, radius = 300, levels = "13-16", mobs = "Stonesplinter troggs", place = "Stonesplinter Valley, south" },
         { map = 1439, x = 55.6, y = 34.9, radius = 150, levels = "15-17", mobs = "Stormscale naga", place = "Cliffspring River" },
+        { map = 1413, x = 39.4, y = 15.3, radius = 320, levels = "14-18", mobs = "Witchwing harpies", place = "North Barrens" },
     } },
     { min = 17, max = 19, camps = {
         { map = 1436, x = 61.2, y = 73.7, radius = 260, levels = "16-19", mobs = "Riverpaw gnolls", place = "The Dust Plains", drops = { 2589 } },
@@ -63,6 +64,7 @@ ns.brackets = {
         { map = 1424, x = 54, y = 37, radius = 320, levels = "20-24", mobs = "Bears, mountain lions and spiders", place = "South of Tarren Mill", gold = "5g", star = "28k XP per hour at level 22-23" },
         { map = 1442, x = 73, y = 60.6, radius = 180, levels = "20-22", mobs = "Windshear kobolds", place = "Windshear Mine" },
         { map = 1413, x = 42.6, y = 81.3, radius = 320, levels = "20-25", mobs = "Razormane quilboars", place = "South Barrens", note = "Watch for Hagg Taurenbane, a level 26 rare elite." },
+        { map = 1440, x = 41.9, y = 64.5, radius = 320, levels = "21-23", mobs = "Bears and stags", place = "South Ashenvale" },
     } },
     { min = 24, max = 27, camps = {
         { map = 1437, x = 66.4, y = 48, radius = 260, levels = "23-27", mobs = "Red whelps", place = "South of Grim Batol", gold = "2.4-8g", drops = { 8499, 4402 } },
@@ -82,6 +84,7 @@ ns.brackets = {
         { map = 1437, x = 14.3, y = 26.8, radius = 160, levels = "26-28", mobs = "Undead sailors", place = "Shipwrecks north of Menethil", gold = "6-7g", star = "33-36k XP per hour at level 28-30", drops = { 2592, 4306 } },
         { map = 1440, x = 79.9, y = 47.8, radius = 280, levels = "26-30", mobs = "Satyrs", place = "East Ashenvale" },
         { map = 1440, x = 79, y = 82.5, radius = 320, levels = "29-30", mobs = "Demons", place = "Demon Fall Canyon" },
+        { map = 1441, x = 12.1, y = 36.7, radius = 300, levels = "28-31", mobs = "Highperch wyverns", place = "Highperch" },
     } },
     { min = 30, max = 33, camps = {
         { map = 1434, x = 32.7, y = 13.8, radius = 310, levels = "30-35", mobs = "Tigers and panthers", place = "North-west Stranglethorn", gold = "7g", drops = { 1688, 1686, 12202 } },
@@ -91,6 +94,7 @@ ns.brackets = {
         { map = 1424, x = 44.4, y = 29.9, radius = 150, levels = "30-32", mobs = "Yetis", place = "Yeti cave" },
         { map = 1416, x = 46.2, y = 81.2, radius = 280, levels = "32-34", mobs = "Syndicate and mountain lions", place = "South Alterac", drops = { 4306 } },
         { map = 1443, x = 75.8, y = 19.6, radius = 310, levels = "31-33", mobs = "Hatefury satyrs", place = "Sargeron", gold = "10g", star = "33k XP per hour at level 31-32", drops = { 4306 } },
+        { map = 1441, x = 78.1, y = 58.6, radius = 350, levels = "30-35", mobs = "Scorpids, basilisks and tortoises", place = "Shimmering Flats, north" },
     } },
     { min = 34, max = 37, camps = {
         { map = 1435, x = 14, y = 61.7, radius = 150, levels = "34-36", mobs = "Dreaming whelps", place = "West Swamp of Sorrows", drops = { 8498, 4402 }, note = "Only about 13 spawns. Move on if someone is here." },
@@ -103,6 +107,8 @@ ns.brackets = {
         { map = 2548, x = 50.2, y = 78.3, radius = 200, levels = "36-38", mobs = "Mudfin murlocs", place = "South Riverglades" },
         { map = 2548, x = 55.2, y = 75.5, radius = 200, levels = "36-37", mobs = "Harvest sentries", place = "South Riverglades farm" },
         { map = 1418, x = 55.7, y = 54.9, radius = 310, levels = "35-38", mobs = "Crag coyotes", place = "Central Badlands" },
+        { map = 1441, x = 78.9, y = 87.3, radius = 390, levels = "32-35", mobs = "Scorpids, basilisks and tortoises", place = "Shimmering Flats, south", gold = "6.5g", star = "41-42k XP per hour at level 34-35", note = "Popular, so look for an empty layer. Hardly any herbs or ore." },
+        { map = 1445, x = 63.1, y = 7.4, radius = 100, levels = "36-38", mobs = "Mirefin murlocs", place = "Dreadmurk Shore, east" },
     } },
     { min = 38, max = 40, camps = {
         { map = 2548, x = 30, y = 73, radius = 170, levels = "39-42", mobs = "Cinderscale whelps", place = "Cinderscale cave", gold = "35g with Skinning", drops = { 4402, 281650 }, note = "Entrance near 30, 70. Watch for Scaldaron, a level 43 rare elite." },
@@ -133,15 +139,17 @@ ns.brackets = {
         { map = 1434, x = 43.1, y = 47.8, radius = 130, levels = "43-44", mobs = "Ironjaw basilisks", place = "Basilisk cave", gold = "25-32g", star = "50k XP per hour at level 43-47" },
     } },
     { min = 48, max = 51, camps = {
-        { map = 1444, x = 39.3, y = 13.5, radius = 240, levels = "48-50", mobs = "Northspring harpies", place = "Ruins of Ravenwind", gold = "10-11g", drops = { 5117 }, note = "Hold the plumes: they may sell for more during the Darkmoon Faire." },
+        { map = 1444, x = 39.3, y = 13.5, radius = 240, levels = "48-50", mobs = "Northspring harpies", place = "Ruins of Ravenwind", gold = "10-20g", star = "70k XP per hour at level 50", drops = { 5117 }, note = "Hold the plumes: they may sell for more during the Darkmoon Faire." },
         { map = 1448, x = 41.2, y = 85.2, radius = 300, levels = "49-51", mobs = "Jadefire satyrs", place = "South Felwood", drops = { 14256, 14047, 12662 } },
         { map = 1448, x = 48.1, y = 90.9, radius = 190, levels = "48-50", mobs = "Deadwood furbolgs", place = "Deadwood Village" },
         { map = 1422, x = 51.5, y = 79.5, radius = 270, levels = "50-52", mobs = "Undead", place = "Sorrow Hill", drops = { 14047 } },
-        { map = 1449, x = 62.7, y = 74.7, radius = 310, levels = "48-50", mobs = "Ravasaurs", place = "South-east Un'Goro", note = "Spread out, best with a mount." },
+        { map = 1449, x = 62.7, y = 74.7, radius = 310, levels = "48-50", mobs = "Ravasaurs", place = "South-east Un'Goro", gold = "36g with Herbalism", star = "60k XP per hour at level 49-50", note = "Spread out, best with a mount." },
         { map = 1449, x = 67.2, y = 54.3, radius = 300, levels = "48-51", mobs = "Ravasaurs", place = "East Un'Goro", note = "Spread out, best with a mount." },
         { map = 1446, x = 55, y = 93.8, radius = 320, levels = "48-50", mobs = "Surf gliders", place = "South coast of Tanaris", note = "The Giant Surf Gliders are elite. Quiet, but a long run back if you die." },
         { map = 1446, x = 35.6, y = 64.4, radius = 320, levels = "45-49", mobs = "Hyenas, scorpids and basilisks", place = "South-west Tanaris", gold = "16g", star = "65-80k XP per hour at level 48-49" },
         { map = 1447, x = 44.7, y = 24.8, radius = 310, levels = "49-52", mobs = "Blackmaw furbolgs", place = "North Azshara", gold = "27-33g", star = "63-73k XP per hour at level 50-52", drops = { 4338, 14047 } },
+        { map = 1447, x = 45.4, y = 53.5, radius = 310, levels = "48-52", mobs = "Spitelash naga", place = "Bay of Storms", star = "60k XP per hour at level 49-50", note = "Poor loot, but quiet." },
+        { map = 1448, x = 40.4, y = 69.6, radius = 200, levels = "49-50", mobs = "Oozes", place = "South-west Felwood" },
     } },
     { min = 52, max = 54, camps = {
         { map = 1448, x = 56.1, y = 18.6, radius = 270, levels = "52-54", mobs = "Warpwood shredders", place = "Irontree Cavern", gold = "30-52g", drops = { 12803 } },
@@ -150,6 +158,7 @@ ns.brackets = {
         { map = 1422, x = 46.6, y = 51.6, radius = 180, levels = "52-54", mobs = "Undead", place = "Dalson's Tears", gold = "17g", drops = { 14047 } },
         { map = 1447, x = 76.7, y = 40.6, radius = 330, levels = "53-55", mobs = "Arkkoran makrura", place = "Temple of Arkkoran", gold = "26g", star = "66k XP per hour at level 52-53" },
         { map = 1452, x = 53.3, y = 43.2, radius = 310, levels = "54-56", mobs = "Highborne ghosts", place = "Lake Kel'Theril", gold = "50g", star = "60k XP per hour at level 54" },
+        { map = 1448, x = 39.8, y = 50, radius = 290, levels = "51-53", mobs = "Oozes", place = "West Felwood", note = "Jaedenar Legionnaires, level 55, stand in the same area." },
     } },
     { min = 55, max = 57, camps = {
         { map = 2482, x = 57.8, y = 76.5, radius = 250, levels = "55-56", mobs = "Tainted shrubbery", place = "Tainted Foothills", gold = "30g or more", drops = { 12803 } },

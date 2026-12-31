@@ -49,6 +49,7 @@ local campTips = {
         { "No special attacks." },
         { "Shamans heal. Kill or interrupt them first.", "Skullthumpers stun you." },
         { "Sirens heal for a lot. Kill or interrupt them first.", "Wave Riders knock you back." },
+        { bring = POISON_CLEANSING, why = "the Roguefeathers slow you with poison", "Windcallers stun you for 10 seconds. Kill or interrupt them first.", "Ambushers are stealthed. Don't rest inside the camp." },
     },
     [17] = {
         { bring = POISON_CLEANSING, why = "the poison of the Bandits slows your attacks and movement", "Mystics heal. Kill or interrupt them first.", "Bandits hit harder from behind, so face them while you pull." },
@@ -67,6 +68,7 @@ local campTips = {
         { "Stay away from Tarren Mill in the north. The Horde guards there can flag you for PvP.", "Forest Moss Creepers poison you.", "The bears and mountain lions can be skinned." },
         { bring = JUNGLE_REMEDY, why = "cures Fevered Fatigue, a disease that lowers your Intellect and Spirit", "Geomancers slow you with Frostbolt. Kill them first." },
         { "Stalkers are stealthed. Don't rest inside the camp.", "Seers place a healing totem. Kill them first." },
+        { "Stags don't attack first, so you decide how many to pull.", "Skinnable." },
     },
     [24] = {
         { "They resist Fire. Lost Whelps are immune to Shadow.", "Crimson Whelps burn melee attackers.", "Skinnable." },
@@ -77,7 +79,7 @@ local campTips = {
         { "Windcallers stun you for 10 seconds. Kill or interrupt them first.", "Avoid the elite Bloodfury Ripper and the Blackened Ancients.", "They respawn very fast." },
         { "Shamans heal. Kill or interrupt them first.", "They burn melee attackers.", "Most of them run for help at low health." },
         { "They resist Fire, Frost, Nature and Shadow, but not Arcane.", "They run for help at low health." },
-        { "Windchasers stun you for 10 seconds and heal. Kill or interrupt them first.", "Wranglers hold you in place with a net.", "They run for help at low health." },
+        { "Windchasers stun you for 10 seconds and heal. Kill or interrupt them first.", "Wranglers hold you in place with a net.", "They respawn very fast." },
     },
     [28] = {
         { bring = JUNGLE_REMEDY, why = "cures the disease of the Plague Spreaders and the poison of the Raiders", "Skeletal Healers heal. Kill them first.", "Rotted Ones release worms when they die." },
@@ -86,6 +88,7 @@ local campTips = {
         { "They put a curse on you that slows your casting. Mages and Druids can remove it.", "They respawn very fast, so there is room for several players." },
         { "Hellcallers rain fire on you or summon demons. Kill them first.", "Shadowstalkers are stealthed and stun you.", "Don't rest inside the camp." },
         { "Searing Infernals are immune to Fire and burn melee attackers.", "Felguards knock you down.", "Lashers cast Shadow Bolt." },
+        { bring = POISON_CLEANSING, why = "the wyverns poison you", "Spread out, so big pulls take a while.", "Skinnable." },
     },
     [30] = {
         { "Skinnable.", "Elder Tigers make you bleed." },
@@ -95,6 +98,7 @@ local campTips = {
         { "Ferocious Yetis enrage and hit hard. Fight them one at a time.", "Skinnable." },
         { "Thieves disarm you.", "The Syndicate hit harder from behind, so face them while you pull.", "The mountain lions can be skinned." },
         { "They enrage at low health. Finish them quickly.", "Rogues are stealthed. Don't rest inside the camp.", "Hellcallers cast fire spells. Kill them first." },
+        { "Flat and open, so you see every mob from far away.", "Crystalhides burn your mana.", "Skinnable." },
     },
     [34] = {
         { "Dreaming Whelps put you to sleep. Fight them one at a time.", "They resist Shadow, and Dreaming Whelps also resist Nature.", "Skinnable." },
@@ -107,6 +111,8 @@ local campTips = {
         {},
         {},
         { "Feral ones can attack twice at once.", "Skinnable." },
+        { "Crystalhides burn your mana.", "Scorpid Terrors fear you.", "Skinnable." },
+        { "Oracles heal for a lot. Kill or interrupt them first.", "Muckdwellers give you a disease that hurts over time." },
     },
     [38] = {
         {},
@@ -146,6 +152,8 @@ local campTips = {
         { "No special attacks.", "Skinnable." },
         { bring = JUNGLE_REMEDY, why = "cures Rabies from the hyenas and poison from the scorpids", "The basilisks stun you.", "The hyenas and basilisks can be skinned.", "Spread out, best with a mount." },
         { "Corealis lost Timbermaw Hold reputation here, but guides say these give it. Check after your first kill.", "Shamans heal each other. Don't pull three of them." },
+        { "Sirens freeze you in place and heal. Kill them first.", "Serpent Guards slow you with Frost Shock." },
+        { "They resist Arcane." },
     },
     [52] = {
         { "Moss Flayers hold you in place with roots." },
@@ -154,6 +162,7 @@ local campTips = {
         { "Skeletal Terrors fear you. Kill them alone, away from other packs.", "Rotting Cadavers release worms when they die." },
         { "Oracles heal. Kill or interrupt them first.", "Pincers make you bleed.", "Lord Arkkoroc is a level 60 elite." },
         { bring = PURIFICATION, why = "removes their Curse of Agony", "Look for herbs and ore around the lake.", "The numbers are from half an hour of grinding." },
+        { "They resist Arcane.", "Tainted Oozes give you a disease that slows your attacks." },
     },
     [55] = {
         { "Take the quests Kindling, Kinda and Leaves to Ligatures first. Both count here." },
