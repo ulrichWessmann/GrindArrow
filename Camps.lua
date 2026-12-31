@@ -61,6 +61,8 @@ ns.brackets = {
         { map = 1433, x = 72, y = 39.3, radius = 180, levels = "21-26", mobs = "Shadowhide gnolls", place = "North-east Redridge", drops = { 4306, 2592 } },
         { map = 1431, x = 61.8, y = 19.2, radius = 330, levels = "18-22", mobs = "Wolves and spiders", place = "North Duskwood", star = "26-28k XP per hour at level 21-22" },
         { map = 1424, x = 54, y = 37, radius = 320, levels = "20-24", mobs = "Bears, mountain lions and spiders", place = "South of Tarren Mill", gold = "5g", star = "28k XP per hour at level 22-23" },
+        { map = 1442, x = 73, y = 60.6, radius = 180, levels = "20-22", mobs = "Windshear kobolds", place = "Windshear Mine" },
+        { map = 1413, x = 42.6, y = 81.3, radius = 320, levels = "20-25", mobs = "Razormane quilboars", place = "South Barrens", note = "Watch for Hagg Taurenbane, a level 26 rare elite." },
     } },
     { min = 24, max = 27, camps = {
         { map = 1437, x = 66.4, y = 48, radius = 260, levels = "23-27", mobs = "Red whelps", place = "South of Grim Batol", gold = "2.4-8g", drops = { 8499, 4402 } },
@@ -69,12 +71,17 @@ ns.brackets = {
         { map = 1437, x = 35.2, y = 30.9, radius = 310, levels = "22-27", mobs = "Mosshide gnolls", place = "North Wetlands, west", gold = "1.6g", drops = { 4306, 2592 } },
         { map = 1433, x = 76.1, y = 51.8, radius = 180, levels = "23-26", mobs = "Shadowhide gnolls", place = "East of Stonewatch", drops = { 4306, 2592 }, note = "Stay out of Stonewatch Keep next to it. The orcs in there are elite." },
         { map = 1442, x = 32.2, y = 65, radius = 330, levels = "23-27", mobs = "Bloodfury harpies", place = "Charred Vale", gold = "10-12g", star = "28-34k XP per hour at level 25-28", drops = { 2592 } },
+        { map = 1440, x = 39.2, y = 34, radius = 290, levels = "23-24", mobs = "Thistlefur furbolgs", place = "Thistlefur Village" },
+        { map = 1440, x = 59.9, y = 54.4, radius = 270, levels = "24-25", mobs = "Laughing Sisters", place = "Central Ashenvale" },
+        { map = 1441, x = 43.1, y = 36.5, radius = 290, levels = "24-28", mobs = "Galak centaurs", place = "Splithoof Crag", note = "Elite elementals up to level 40 can appear on the west side." },
     } },
     { min = 28, max = 29, camps = {
         { map = 1431, x = 18, y = 34.7, radius = 280, levels = "26-29", mobs = "Undead", place = "Raven Hill Cemetery", drops = { 4306, 2592 } },
         { map = 1431, x = 66.2, y = 73.5, radius = 280, levels = "26-31", mobs = "Nightbane worgen", place = "The Rotting Orchard", gold = "7g", star = "35k XP per hour at level 30-31" },
         { map = 1437, x = 46.8, y = 45.7, radius = 290, levels = "26-28", mobs = "Dragonmaw orcs", place = "Angerfang Encampment" },
         { map = 1437, x = 14.3, y = 26.8, radius = 160, levels = "26-28", mobs = "Undead sailors", place = "Shipwrecks north of Menethil", gold = "6-7g", star = "33-36k XP per hour at level 28-30", drops = { 2592, 4306 } },
+        { map = 1440, x = 79.9, y = 47.8, radius = 280, levels = "26-30", mobs = "Satyrs", place = "East Ashenvale" },
+        { map = 1440, x = 79, y = 82.5, radius = 320, levels = "29-30", mobs = "Demons", place = "Demon Fall Canyon" },
     } },
     { min = 30, max = 33, camps = {
         { map = 1434, x = 32.7, y = 13.8, radius = 310, levels = "30-35", mobs = "Tigers and panthers", place = "North-west Stranglethorn", gold = "7g", drops = { 1688, 1686, 12202 } },

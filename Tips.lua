@@ -65,6 +65,8 @@ local campTips = {
         { bring = JUNGLE_REMEDY, why = "cures Rabies from the Rabid gnolls, which halves your health regeneration for 10 minutes", "Darkweavers cast Shadow Bolt. Kill them first.", "They resist Shadow." },
         { bring = JUNGLE_REMEDY, why = "cures the spider poison and Rabies, which halves your health regeneration for 10 minutes", "Venom Web Spiders hold you in place.", "Follow the river west for more of them." },
         { "Stay away from Tarren Mill in the north. The Horde guards there can flag you for PvP.", "Forest Moss Creepers poison you.", "The bears and mountain lions can be skinned." },
+        { bring = JUNGLE_REMEDY, why = "cures Fevered Fatigue, a disease that lowers your Intellect and Spirit", "Geomancers slow you with Frostbolt. Kill them first." },
+        { "Stalkers are stealthed. Don't rest inside the camp.", "Seers place a healing totem. Kill them first." },
     },
     [24] = {
         { "They resist Fire. Lost Whelps are immune to Shadow.", "Crimson Whelps burn melee attackers.", "Skinnable." },
@@ -73,12 +75,17 @@ local campTips = {
         { "Mystics heal and slow your attacks. Kill or interrupt them first.", "Trappers hold you in place with a net." },
         { "Assassins are stealthed. Don't rest inside the camp.", "Darkweavers cast Shadow Bolt. Kill them first.", "They resist Shadow." },
         { "Windcallers stun you for 10 seconds. Kill or interrupt them first.", "Avoid the elite Bloodfury Ripper and the Blackened Ancients.", "They respawn very fast." },
+        { "Shamans heal. Kill or interrupt them first.", "They burn melee attackers.", "Most of them run for help at low health." },
+        { "They resist Fire, Frost, Nature and Shadow, but not Arcane.", "They run for help at low health." },
+        { "Windchasers stun you for 10 seconds and heal. Kill or interrupt them first.", "Wranglers hold you in place with a net.", "They run for help at low health." },
     },
     [28] = {
         { bring = JUNGLE_REMEDY, why = "cures the disease of the Plague Spreaders and the poison of the Raiders", "Skeletal Healers heal. Kill them first.", "Rotted Ones release worms when they die." },
         { bring = JUNGLE_REMEDY, why = "cures the disease of the Vile Fangs, which makes you take more damage", "Shadow Weavers cast from range. Kill them first.", "There are no casters around Roland's Doom in the east.", "Skinnable." },
         { bring = POISON_CLEANSING, why = "the Swamprunners poison you", "Raiders hold you in place with a net.", "Bonewarders summon a skeleton. Kill them first." },
         { "They put a curse on you that slows your casting. Mages and Druids can remove it.", "They respawn very fast, so there is room for several players." },
+        { "Hellcallers rain fire on you or summon demons. Kill them first.", "Shadowstalkers are stealthed and stun you.", "Don't rest inside the camp." },
+        { "Searing Infernals are immune to Fire and burn melee attackers.", "Felguards knock you down.", "Lashers cast Shadow Bolt." },
     },
     [30] = {
         { "Skinnable.", "Elder Tigers make you bleed." },
